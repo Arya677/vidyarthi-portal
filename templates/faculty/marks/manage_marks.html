@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+{% load static %}
+{% load form_tags %}
+
+{% block main-content %}
+<!-- Google Fonts & Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+:root {
+  --primary: #007bff;
+  --success: #28a745;
+  --info: #17b895;
+  --warning: #ffc107;
+  --danger: #dc3545;
+  --card-bg: #ffffff;
+
+  --font-heading: 'Outfit', sans-serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+body {
+  font-family: var(--font-body);
+  background: linear-gradient(135deg, #f8fbff, #c4fdf6ff);
+  color: #333;
+  transition: all 0.3s ease;
+}
+
+/* Section Heading */
+.section-heading {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 1rem;
+  color: #111;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  transition: color 0.3s;
+}
+.section-heading::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--info));
+  border-radius: 2px;
+}
+
+/* Glass Card */
+.glass-card {
+  background: var(--card-bg);
+  border-radius: 20px;
+  border: 1px solid rgba(0,0,0,0.08);
+  box-shadow: 0 6px 20px rgba(0,0,0,.08);
+  padding: 1.5rem;
+  transition: transform 0.3s, box-shadow 0.3s, background 0.3s, color 0.3s;
+  margin-bottom: 2rem;
+}
+.glass-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,.12); }
+
+/* Form Labels & Buttons */
+.form-label { font-weight:600; font-size:.95rem; display:flex; align-items:center; gap:6px; }
+.btn-gradient {
+  font-family: var(--font-heading);
+  font-weight:600;
+  background: linear-gradient(45deg,var(--primary),#17b895);
+  border:none; color:#fff; border-radius:30px; padding:.6rem 1.5rem;
+  transition: all 0.3s;
+}
+.btn-gradient:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,.2); }
+
+table th { background:#f1f5fb; color:#222; font-family: var(--font-heading); font-weight:600; transition: background 0.3s, color 0.3s; }
+table td { font-family: var(--font-body); }
+
+.btn-outline-secondary {
+  border-radius:30px;
+  font-weight:500;
+  padding:.5rem 1.3rem;
+  transition: all 0.3s ease;
+}
+.btn-outline-secondary:hover { background:#444; color:#fff; }
+
+/* Dark Mode */
+body.dark-mode {
+  background: radial-gradient(circle at top left, #1f1c2c, #313131);
+  color: #fff;
+}
+
+body.dark-mode .section-heading { color: #fff; }
+body.dark-mode .glass-card {
+  background: rgba(30, 30, 30, 0.7);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #fff;
+}
+body.dark-mode table th {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+body.dark-mode table td { color: #e2e2e2; }
+body.dark-mode .btn-outline-secondary {
+  border-color: #fff; color:#fff;
+}
+body.dark-mode .btn-outline-secondary:hover {
+  background:#444; border-color:#fff; color:#fff;
+}
+
+@media(max-width:576px){
+  .section-heading { font-size:1.6rem; }
+  table { font-size:.85rem; }
+}
+</style>
+
+<div class="py-2">
+
+  <!-- Page Header -->
+  <div class="text-center mb-4">
+    <h2 class="section-heading"><i class="bi bi-journal-text text-primary"></i> Manage Marks</h2>
+    <p class="text-muted">Select Course, Semester & Subject</p>
+  </div>
+
+  <!-- Filters -->
+  <div class="glass-card p-4 mb-4">
+    <form method="get" class="row g-3" id="filterForm">
+      <div class="col-md-4">
+        <label class="form-label"><i class="bi bi-book"></i> Course</label>
+        <select name="course_id" class="form-select form-control" onchange="this.form.submit()">
+          <option value="">Select Course</option>
+          {% for c in courses %}
+            <option value="{{ c.id }}" {% if c.id == selected_course_id %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label"><i class="bi bi-layers"></i> Semester</label>
+        <select name="semester" class="form-select form-control" onchange="this.form.submit()">
+          <option value="">Select Semester</option>
+          {% for sem in semesters %}
+            <option value="{{ sem }}" {% if sem == selected_semester %}selected{% endif %}>Semester {{ sem }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label"><i class="bi bi-bookmark"></i> Subject</label>
+        <select name="subject_id" class="form-select form-control" onchange="this.form.submit()">
+          <option value="">Select Subject</option>
+          {% for sub in subjects %}
+            <option value="{{ sub.id }}" {% if sub.id == selected_subject_id %}selected{% endif %}>{{ sub.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </form>
+  </div>
+
+  {% if students %}
+  <div class="glass-card p-4">
+    <h5 class="mb-3 fw-bold d-flex align-items-center gap-2">
+      <i class="bi bi-book"></i> Subject: {{ subject.name }}
+    </h5>
+
+    {% with first=students.0.existing_result %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <label class="form-label">Max Assignment</label>
+          <input type="number" step="0.01" min="0" name="max_assignment" class="form-control" value="{{ first.max_assignment|default:10 }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Max Midterm</label>
+          <input type="number" step="0.01" min="0" name="max_midterm" class="form-control" value="{{ first.max_midterm|default:30 }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Max Final</label>
+          <input type="number" step="0.01" min="0" name="max_final" class="form-control" value="{{ first.max_final|default:100 }}">
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-bordered text-center align-middle">
+          <thead>
+            <tr>
+              <th>S.No.</th>
+              <th>Enrollment</th>
+              <th>Name</th>
+              <th>Assignment <span class="text-muted">(/ <span id="hdr_max_a">{{ first.max_assignment|default:10 }}</span>)</span></th>
+              <th>Midterm <span class="text-muted">(/ <span id="hdr_max_m">{{ first.max_midterm|default:30 }}</span>)</span></th>
+              <th>Final <span class="text-muted">(/ <span id="hdr_max_f">{{ first.max_final|default:100 }}</span>)</span></th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in students %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>{{ s.enrollment_number }}</td>
+              <td class="text-start">{{ s.full_name }}</td>
+
+              {% if can_edit %}
+                <td><input type="number" step="0.01" min="0" name="assignment_{{s.id}}" value="{{ s.existing_result.assignment_marks|default:0 }}" class="form-control"></td>
+                <td><input type="number" step="0.01" min="0" name="midterm_{{s.id}}" value="{{ s.existing_result.midterm_marks|default:0 }}" class="form-control"></td>
+                <td><input type="number" step="0.01" min="0" name="final_{{s.id}}" value="{{ s.existing_result.final_marks|default:0 }}" class="form-control"></td>
+              {% else %}
+                <td>{{ s.existing_result.assignment_marks|default:"-" }}</td>
+                <td>{{ s.existing_result.midterm_marks|default:"-" }}</td>
+                <td>{{ s.existing_result.final_marks|default:"-" }}</td>
+              {% endif %}
+
+              <td>{% if s.existing_result %}{{ s.existing_result.total }} / {{ s.existing_result.max_total }}{% else %}-{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if can_edit %}
+        <div class="text-center mt-3">
+          <button type="submit" class="btn btn-gradient px-4">Save Marks</button>
+        </div>
+      {% else %}
+        <div class="alert alert-warning mt-3 text-center">⚠️ Read-Only Mode</div>
+      {% endif %}
+    </form>
+    {% endwith %}
+  </div>
+  {% else %}
+    <div class="glass-card text-center text-muted">⚠️ No students found for this Course & Semester.</div>
+  {% endif %}
+
+  <div class="text-center mt-4">
+    <a href="{% url 'faculty:marks_dashboard' %}" class="btn btn-outline-secondary btn-pill px-4">← Back</a>
+  </div>
+
+</div>
+
+<!-- Max Marks Update Script -->
+<script>
+const a = document.querySelector('input[name="max_assignment"]');
+const m = document.querySelector('input[name="max_midterm"]');
+const f = document.querySelector('input[name="max_final"]');
+if(a) a.addEventListener('input',()=>document.getElementById('hdr_max_a').textContent=a.value||'0');
+if(m) m.addEventListener('input',()=>document.getElementById('hdr_max_m').textContent=m.value||'0');
+if(f) f.addEventListener('input',()=>document.getElementById('hdr_max_f').textContent=f.value||'0');
+</script>
+
+<!-- Dark Mode Script -->
+<script>
+const toggleBtn = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
+
+if (localStorage.getItem('theme') === 'dark') {
+  document.body.classList.add('dark-mode');
+  if(themeIcon){
+    themeIcon.classList.remove('bi-moon-fill');
+    themeIcon.classList.add('bi-sun-fill');
+  }
+}
+
+if (toggleBtn) {
+  toggleBtn.addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+    if(document.body.classList.contains('dark-mode')){
+      localStorage.setItem('theme','dark');
+      themeIcon.classList.remove('bi-moon-fill');
+      themeIcon.classList.add('bi-sun-fill');
+    } else {
+      localStorage.setItem('theme','light');
+      themeIcon.classList.remove('bi-sun-fill');
+      themeIcon.classList.add('bi-moon-fill');
+    }
+  });
+}
+</script>
+
+{% endblock %}

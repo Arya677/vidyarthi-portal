@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block main-content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+:root {
+    --primary: #007bff;
+    --info: #17b895;
+    --danger: #dc3545;
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+}
+
+body {
+    font-family: var(--font-body);
+    background: linear-gradient(135deg, #f8fbff, #c4fdf6ff);
+    color: #333;
+}
+
+/* Page Title */
+.page-title {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 700;
+    color: #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+    margin-bottom: 2rem;
+}
+.page-title::after {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--info));
+    border-radius: 2px;
+}
+
+/* Glass Card */
+.glass-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid rgba(0,0,0,0.06);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    margin-bottom: 20px;
+    padding: 1rem 1.3rem;
+}
+.glass-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(0,0,0,0.12);
+}
+
+/* Highlighted First Announcement */
+.top-announcement {
+    border-left: 6px solid var(--primary);
+    background: #fdfdfd;
+    box-shadow: 0 8px 20px rgba(0, 123, 255, 0.15);
+}
+
+/* Title */
+.card-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.2rem;
+    background: linear-gradient(90deg, var(--primary), #6610f2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Meta */
+.announcement-meta {
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 0.6rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+.announcement-meta .badge {
+    margin-right: 8px;
+}
+
+/* Badges */
+.badge {
+    font-weight: 600;
+    font-size: 0.75rem;
+    padding: 0.35rem 0.65rem;
+    border-radius: 12px;
+}
+.badge-Exam { background: var(--info); color: #fff; }
+.badge-Notice { background: var(--primary); color: #fff; }
+
+/* Description */
+.card-text {
+    line-height: 1.6;
+    font-size: 1rem;
+    color: #444;
+    text-align: left;
+}
+
+/* Download Button */
+.btn-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: linear-gradient(45deg, var(--primary), #00c6ff);
+  color: #fff !important;
+  font-weight: 600;
+  font-family: var(--font-heading);
+  border: none;
+  border-radius: 50px;
+  padding: 0.55rem 1.3rem;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 10px rgba(0,123,255,0.2);
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+.btn-download:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(45deg, #43e97b, #38f9d7);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+  color: #fff !important;
+}
+.btn-download:active {
+  transform: scale(0.97);
+}
+
+/* Back Button */
+.btn-outline-secondary {
+    border-radius: 30px;
+    font-weight: 500;
+    padding: 0.5rem 1.3rem;
+    transition: 0.3s ease;
+}
+.btn-outline-secondary:hover {
+    background: #444;
+    color: #fff;
+}
+/* ---------------- DARK MODE ---------------- */
+[data-theme="dark"] body {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #f5f5f5;
+}
+
+[data-theme="dark"] .page-title {
+    color: #fff;
+}
+
+[data-theme="dark"] .glass-card {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    color: #f5f5f5;
+}
+
+[data-theme="dark"] .card-title {
+    -webkit-text-fill-color: #fff !important;
+}
+
+[data-theme="dark"] .card-text,
+[data-theme="dark"] .announcement-meta span,
+[data-theme="dark"] .announcement-meta .badge {
+    color: #e0e0e0;
+}
+
+[data-theme="dark"] .badge-Exam { background: #17b895 !important; color: #fff !important; }
+[data-theme="dark"] .badge-Notice { background: #007bff !important; color: #fff !important; }
+
+[data-theme="dark"] .btn-download {
+    background: linear-gradient(45deg, #0d6efd, #6610f2);
+    color: #fff !important;
+}
+
+[data-theme="dark"] .btn-download:hover {
+    background: linear-gradient(45deg, #43e97b, #38f9d7);
+}
+
+[data-theme="dark"] .btn-outline-secondary {
+    border-color: rgba(255,255,255,0.6);
+    color: #fff;
+}
+[data-theme="dark"] .btn-outline-secondary:hover {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+}
+
+[data-theme="dark"] .text-muted {
+    color: #ccc !important;
+}
+[data-theme="dark"] .section-heading {
+    color: #fff;
+}
+/* Responsive */
+@media (max-width: 576px) {
+    .page-title { font-size: 1.6rem; text-align: center; }
+    .card-title { font-size: 1rem; }
+    .announcement-meta {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .announcement-meta span.float-end {
+        align-self: flex-start;
+        margin-top: 4px;
+    }
+    .btn-download {
+        width: 100%;
+        margin-top: 10px;
+    }
+    .card-text {
+        font-size: 0.8rem;
+        text-align: left;
+    }
+}
+</style>
+
+<div class="py-4">
+
+  <!-- Page Title -->
+  <div class="text-center mb-4">
+    <h2 class="page-title section-heading"><i class="bi bi-megaphone-fill text-danger"></i>  Announcements</h2>
+    <p class="text-muted">Latest notices & updates</p>
+  </div>
+
+  {% if announcements %}
+    {% for ann in announcements %}
+      <div class="card glass-card {% if forloop.first %}top-announcement{% endif %}">
+        <div class="card-body">
+          <!-- Title -->
+          <h5 class="card-title mb-1">{{ ann.title }}</h5>
+
+          <!-- Meta -->
+          <p class="announcement-meta">
+            <span class="badge badge-{{ ann.category }}">{{ ann.category }}</span>
+            <span>Course: {{ ann.course.name }}</span>
+            <span>Semester: {{ ann.semester }}</span>
+            <span class="float-end text-muted">{{ ann.created_at|date:"d M Y, h:i A" }}</span>
+          </p>
+
+          <!-- Content -->
+          <p class="card-text">{{ ann.content|linebreaks }}</p>
+
+          <!-- PDF -->
+          {% if ann.pdf_file %}
+            <a href="{{ ann.pdf_file.url }}" target="_blank" class="btn-download">
+              <i class="bi bi-download"></i> Download PDF
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="alert alert-secondary text-center rounded-3 shadow-sm">
+      No announcements available yet.
+    </div>
+  {% endif %}
+
+  <!-- Back Button -->
+  <div class="text-center mt-4">
+    <a href="{% url 'students:student_dashboard' %}" class="btn btn-outline-secondary rounded-pill">← Back</a>
+  </div>
+</div>
+{% endblock %}

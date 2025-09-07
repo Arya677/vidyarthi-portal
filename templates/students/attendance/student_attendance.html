@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block main-content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+:root {
+    --primary: #007bff;
+    --success: #28a745;
+    --info: #17b895;
+    --warning: #ffc107;
+    --danger: #dc3545;
+    --dark: #343a40;
+    --card-bg: #ffffff;
+
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+}
+
+body { 
+    font-family: var(--font-body); 
+    background: linear-gradient(135deg, #f8fbff, #c4fdf6ff); 
+    color: #333; 
+}
+
+/* Section Heading */
+.section-heading { 
+    font-family: var(--font-heading); 
+    font-size: 2rem; 
+    font-weight: 700; 
+    text-align: center; 
+    margin-bottom: 2rem; 
+    color: #111; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    gap: 10px; 
+    position: relative; 
+}
+.section-heading::after { 
+    content: ""; 
+    position: absolute; 
+    bottom: -8px; 
+    left: 50%; 
+    transform: translateX(-50%); 
+    width: 90px; 
+    height: 3px; 
+    background: linear-gradient(90deg, var(--primary), var(--info)); 
+    border-radius: 2px; 
+}
+
+/* Glass Card */
+.glass-card { 
+    background: var(--card-bg); 
+    border-radius: 20px; 
+    border: 1px solid rgba(0,0,0,0.08); 
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08); 
+    padding: 1.5rem; 
+    transition: all 0.3s ease; 
+}
+
+/* Table */
+table th { font-family: var(--font-heading); font-weight: 600; background: #f1f5fb; color: #222; }
+table td { font-family: var(--font-body); }
+
+/* Attendance Badge */
+.attendance-badge { 
+    display: inline-block; 
+    padding: 0.35rem 0.7rem; 
+    border-radius: 20px; 
+    font-size: 0.85rem; 
+    font-weight: 600; 
+    color: #fff; 
+}
+
+/* Buttons */
+.btn-outline-secondary { 
+    border-radius: 30px; 
+    font-weight: 500; 
+    font-family: var(--font-body); 
+    padding: 0.5rem 1.3rem; 
+    transition: all 0.3s ease; 
+}
+.btn-outline-secondary:hover { 
+    background: #444; 
+    color: #fff; 
+}
+
+@media (max-width: 576px) { 
+    .section-heading { font-size: 1.6rem; } 
+    table { font-size: 0.85rem; }
+    .attendance-badge { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+}
+
+/* ---------------- DARK MODE ---------------- */
+[data-theme="dark"] body {
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #f5f5f5;
+}
+[data-theme="dark"] .glass-card {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+}
+[data-theme="dark"] table th {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+}
+[data-theme="dark"] table td {
+    color: #f5f5f5;
+}
+[data-theme="dark"] .attendance-badge {
+    color: #fff;
+}
+[data-theme="dark"] .btn-outline-secondary {
+    border-color: rgba(255,255,255,0.6);
+    color: #fff;
+}
+[data-theme="dark"] .btn-outline-secondary:hover {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+}
+[data-theme="dark"] .section-heading {
+    color: #fff;
+}
+</style>
+
+<div class="py-2">
+  <div class="text-center mb-3">
+    <h2 class="section-heading">
+      <i class="bi bi-bar-chart-fill text-success"></i> My Attendance
+    </h2>
+    <p class="text-muted">Attendance summary for your enrolled subjects</p>
+  </div>
+
+  {% if attendance_data %}
+  <div class="glass-card mb-4">
+    <div class="table-responsive">
+      <table class="table table-bordered text-center align-middle">
+        <thead>
+          <tr>
+            <th>S.No.</th>
+            <th>Subject</th>
+            <th>Present</th>
+            <th>Absent</th>
+            <th>% Attendance</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in attendance_data %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ record.subject }}</td>
+            <td>{{ record.present }}</td>
+            <td>{{ record.absent }}</td>
+            <td>
+              {% if record.percentage >= 75 %}
+                <span class="attendance-badge" style="background: var(--success);">{{ record.percentage }}%</span>
+              {% elif record.percentage >= 50 %}
+                <span class="attendance-badge" style="background: var(--warning); color:#000;">{{ record.percentage }}%</span>
+              {% else %}
+                <span class="attendance-badge" style="background: var(--danger);">{{ record.percentage }}%</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+
+          <!-- Overall Percentage Row -->
+          <tr>
+            <th colspan="4">Overall</th>
+            <td>
+              {% if overall_percentage >= 75 %}
+                <span class="attendance-badge" style="background: var(--success);">{{ overall_percentage }}%</span>
+              {% elif overall_percentage >= 50 %}
+                <span class="attendance-badge" style="background: var(--warning); color:#000;">{{ overall_percentage }}%</span>
+              {% else %}
+                <span class="attendance-badge" style="background: var(--danger);">{{ overall_percentage }}%</span>
+              {% endif %}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+    <p class="text-center text-muted">No attendance records available yet.</p>
+  {% endif %}
+
+  <div class="text-center mt-4">
+    <a href="{% url 'students:student_dashboard' %}" class="btn btn-outline-secondary rounded-pill">← Back</a>
+  </div>
+</div>
+
+{% endblock %}

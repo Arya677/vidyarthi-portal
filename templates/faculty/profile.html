@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block main-content %}
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+
+<div class="py-3 d-flex justify-content-center">
+  <form method="POST" enctype="multipart/form-data" class="profile-form-wrapper">
+    {% csrf_token %}
+
+    <!-- Profile Image + Username -->
+    <div class="text-center mb-5">
+      {% if faculty.profile_image %}
+        <img src="{{ faculty.profile_image.url }}" class="profile-img">
+      {% else %}
+        <div class="placeholder-img">No Image</div>
+      {% endif %}
+
+      <h3 class="profile-name">{{ faculty.name }}</h3>
+      <p class="profile-username">@{{ faculty.user.username }}</p>
+
+      <label class="btn btn-outline-primary rounded-pill px-4 py-2 mt-3">
+        <i class="bi bi-camera me-1"></i> Edit Photo
+        <input type="file" name="profile_image" hidden>
+      </label>
+    </div>
+
+    <!-- Form Fields -->
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="form-floating mb-3">
+          <input type="text" name="name" class="form-control gradient-input" value="{{ faculty.name }}" placeholder="Full Name">
+          <label>Full Name</label>
+        </div>
+
+        <div class="form-floating mb-3">
+          <input type="email" name="email" class="form-control gradient-input" value="{{ faculty.user.email }}" placeholder="Email">
+          <label>Email</label>
+        </div>
+
+        <div class="form-floating mb-3">
+          <select name="gender" class="form-select form-control gradient-input pt-1">
+            <option value="" {% if not faculty.gender %}selected{% endif %}>Select Gender</option>
+            <option value="M" {% if faculty.gender == "M" %}selected{% endif %}>Male</option>
+            <option value="F" {% if faculty.gender == "F" %}selected{% endif %}>Female</option>
+            <option value="O" {% if faculty.gender == "O" %}selected{% endif %}>Other</option>
+          </select>
+          <label>Gender</label>
+        </div>
+
+        <div class="form-floating mb-3">
+          <input type="text" name="phone" class="form-control gradient-input" value="{{ faculty.phone }}" placeholder="Phone">
+          <label>Phone Number</label>
+        </div>
+
+        <div class="form-floating mb-3">
+          <input type="date" name="date_of_birth" class="form-control gradient-input" value="{{ faculty.date_of_birth|date:'Y-m-d' }}">
+          <label>Date of Birth</label>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="form-floating mb-3">
+          <input type="text" class="form-control gradient-input" value="{{ faculty.user.username }}" readonly placeholder="Username">
+          <label>Username</label>
+        </div>
+
+        <div class="form-floating mb-3">
+          <input type="text" name="qualification" class="form-control gradient-input" value="{{ faculty.qualification }}" placeholder="Qualification">
+          <label>Qualification</label>
+        </div>
+
+        <div class="form-floating mb-3">
+          <input type="number" name="experience" class="form-control gradient-input" value="{{ faculty.experience }}" placeholder="Experience">
+          <label>Experience (Years)</label>
+        </div>
+
+        <div class="form-floating mb-3">
+          <textarea name="address" class="form-control gradient-input pt-2" style="height: 40px;" placeholder="Address">{{ faculty.address }}</textarea>
+          <label>Address</label>
+        </div>
+
+        <div class="mb-3">
+          {% if assigned_courses %}
+            <ul class="list-group">
+              {% for tca in assigned_courses %}
+                <li class="list-group-item d-flex justify-content-between align-items-center hover-shadow">
+                  <span>{{ tca.course.name }}</span>
+                  <span class="text-muted">Code: {{ tca.course.code }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <div class="alert alert-info mb-0">No course assigned yet by admin.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="mt-4 d-flex justify-content-between flex-wrap">
+      <a href="{% url 'faculty:faculty_dashboard' %}" class="btn btn-outline-secondary mb-2">← Back</a>
+      <button type="submit" class="btn btn-primary mb-2">Save Changes</button>
+    </div>
+  </form>
+</div>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  :root {
+    --primary: #4facfe;
+    --info: #00f2fe;
+    --card-bg: rgba(255,255,255,0.85);
+    --text-muted: #6c757d;
+    --input-bg: #fff;
+    --input-border: rgba(0,0,0,0.15);
+
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --card-bg: rgba(255,255,255,0.05);
+    --card-border: rgba(255,255,255,0.1);
+    --input-bg: rgba(255,255,255,0.05);
+    --input-border: rgba(255,255,255,0.2);
+    --text-muted: #9ba3b0;
+  }
+  body {
+    font-family: var(--font-body);
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f8fbff, #c4fdf6ff);
+  }
+  .profile-form-wrapper {
+    background: var(--card-bg);
+    border-radius: 20px;
+    border: 1px solid rgba(0,0,0,0.06);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    padding: 3rem;
+    max-width: auto;
+    width: 100%;
+    backdrop-filter: blur(12px);
+    transition: all 0.3s ease;
+  }
+
+  .profile-img {
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 5px solid transparent;
+    background: linear-gradient(135deg, var(--primary), var(--info)) border-box;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  }
+
+  .placeholder-img {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.05);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .gradient-input {
+    border-radius: 12px; 
+    border: 1.5px solid var(--input-border);
+    background: var(--input-bg);
+    transition: all 0.3s ease;
+    padding: 0.75rem 1rem;
+  }
+  .gradient-input:focus {
+    border: 1.5px solid var(--primary);
+    box-shadow: 0 0 0 4px rgba(79,172,254,0.15);
+    outline: none;
+  }
+
+  .profile-name {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.5rem;
+    margin-top: 1rem;
+    margin-bottom: 0.2rem;
+  }
+  .profile-username {
+    font-family: var(--font-body);
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .list-group-item {
+    border: none;
+    background: var(--card-bg);
+    border-left: 4px solid var(--primary);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-weight: 500;
+    padding: 12px 16px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--info));
+    border: none;
+    border-radius: 30px;
+    padding: 0.6rem 1.5rem;
+    font-weight: 600;
+    font-family: var(--font-heading);
+    transition: all 0.25s ease;
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #43e97b, #38f9d7);
+  }
+
+  .btn-outline-primary {
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: 30px;
+    font-weight: 600;
+    font-family: var(--font-heading);
+  }
+  .btn-outline-primary:hover {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .btn-outline-secondary {
+    border-radius: 30px;
+    font-weight: 500;
+    padding: 0.5rem 1.3rem;
+  }
+
+  @media (max-width: 768px) {
+    .profile-form-wrapper { padding: 2rem; }
+  }
+  @media (max-width: 576px) {
+    .profile-form-wrapper { padding: 1.5rem; }
+    .profile-img, .placeholder-img { width: 120px; height: 120px; }
+  }
+</style>
+
+{% endblock %}

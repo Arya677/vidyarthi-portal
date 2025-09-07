@@ -1,0 +1,257 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <meta name="Description" content="Vidyarthi Portal - Manage Your Academic Life"/>
+
+  <!-- FOUC Fix + Dark Mode -->
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+
+  <!-- Bootstrap + Font Awesome + Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/faculty.css' %}">
+
+  {% block extra-css %}{% endblock extra-css %}
+
+  <title>Vidyarthi Portal</title>
+</head>
+
+<body style="visibility: hidden;">
+<header>
+  <nav class="navbar navbar-expand-lg shadow-sm" id="navbar">
+    <div class="container d-flex align-items-center justify-content-between">
+
+      {% if request.user.is_staff %}
+        <a class="navbar-brand text-center" href="{% url 'faculty:faculty_dashboard' %}">
+          <i class="fas fa-graduation-cap"></i> Vidyarthi Portal
+        </a>
+      {% else %}
+        <a class="navbar-brand text-center" href="{% url 'students:student_dashboard' %}">
+          <i class="fas fa-graduation-cap"></i> Vidyarthi Portal
+        </a>
+      {% endif %}
+
+      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarContent">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse justify-content-end" id="navbarContent">
+        <ul class="navbar-nav align-items-center">
+          <li class="nav-item">
+            <span class="navbar-text">
+              {% if faculty %}
+                {{ faculty.name }}
+              {% elif student %}
+                {{ student.full_name }}
+              {% else %}
+                {{ request.user.username }}
+              {% endif %}
+            </span>
+          </li>
+
+          <li class="nav-item">
+            <i id="themeToggle" class="fas fa-moon theme-toggle"></i>
+          </li>
+
+          <li class="nav-item">
+            <a class="btn btn-outline-primary btn-sm btn-logout" href="{% url 'logout' %}">Logout</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <div class="container">
+    {% block main-content %}{% endblock main-content %}
+  </div>
+</main>
+
+<footer class="text-center text-muted py-3">
+  <div class="container">
+    <p class="mb-1">
+      <i class="fas fa-university text-primary"></i>
+      <strong>ABC Institute of Technology</strong>
+    </p>
+    <p class="small">&copy; 2025 Vidyarthi Portal. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.slim.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.1/umd/popper.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f8fbff;
+      --bg-secondary: #eaf6ff;
+      --text-color: #222;
+      --card-bg: #ffffff;
+      --card-border: rgba(0,0,0,0.08);
+      --btn-primary: #007bff;
+      --btn-info: #17b895;
+      --navbar-bg: rgba(255,255,255,0.4);
+      --navbar-text: #222;
+      --footer-bg: #ffffff;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --bg-secondary: #161b22;
+      --text-color: #e4e6eb;
+      --card-bg: rgba(28,28,28,0.85);
+      --card-border: rgba(255,255,255,0.1);
+      --btn-primary: #1f6feb;
+      --btn-info: #2aa198;
+      --navbar-bg: rgba(30,30,30,0.8);
+      --navbar-text: #fff;
+      --footer-bg: #161b22;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: 'Inter', sans-serif;
+      color: var(--text-color);
+      transition: background 0.3s, color 0.3s;
+    }
+
+    main {
+      flex: 1;
+      padding: 90px 0 30px; /* top padding = navbar height */
+      background: var(--bg-secondary);
+      transition: background 0.3s;
+    }
+
+    /* Glassy Fixed Navbar */
+    .navbar {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      background: var(--navbar-bg) !important;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      padding: 0.7rem 1rem;
+      transition: all 0.3s ease;
+      border-radius: 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1050;
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.3rem;
+      background: linear-gradient(90deg, var(--btn-primary), var(--btn-info));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      transition: all 0.3s ease;
+    }
+
+    .navbar-text {
+      color: var(--navbar-text) !important;
+      font-weight: 600;
+      font-size: 1.3em;
+      margin-right: 15px;
+      transition: color 0.3s;
+    }
+
+    .btn-logout {
+      border-radius: 30px;
+      font-weight: 600;
+      padding: 0.4rem 1rem;
+      color: var(--navbar-text);
+      border: 1px solid var(--navbar-text);
+      transition: all 0.3s ease;
+    }
+
+    .btn-logout:hover {
+      background: linear-gradient(45deg, var(--btn-primary), var(--btn-info));
+      color: #fff !important;
+      border: none;
+    }
+
+    .theme-toggle {
+      cursor: pointer;
+      font-size: 1.3rem;
+      margin-right: 10px;
+      color: var(--navbar-text);
+      transition: color 0.3s;
+    }
+
+    /* Footer */
+    footer {
+      font-size: 0.9rem;
+      background: var(--footer-bg);
+      box-shadow: 0 -3px 10px rgba(0,0,0,0.05);
+    }
+    footer p { margin: 0; }
+
+    @media (max-width: 991px) {
+      .navbar-collapse {
+        text-align: center;
+      }
+      .navbar-brand {
+        display: block;
+      }
+      .navbar-text {
+        margin: 5px 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+      .theme-toggle {
+        color: #000000ff !important;
+        margin: 10px 0;
+      }
+      .btn-logout {
+        margin: 10px 0;
+      }
+    }
+  </style>
+<script>
+  // Show body after theme applied
+  document.body.style.visibility = 'visible';
+
+  const themeToggle = document.getElementById('themeToggle');
+  const currentTheme = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', currentTheme);
+
+  updateIcon(currentTheme);
+
+  themeToggle.addEventListener('click', () => {
+    let theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    updateIcon(theme);
+  });
+
+  function updateIcon(theme) {
+    themeToggle.classList.remove('fa-moon', 'fa-sun');
+    themeToggle.classList.add(theme === 'light' ? 'fa-moon' : 'fa-sun');
+  }
+</script>
+
+</body>
+</html>

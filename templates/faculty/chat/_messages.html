@@ -1,0 +1,31 @@
+<!-- Messages Partial -->
+{% regroup messages_initial by sender_user as grouped_messages %}
+{% for group in grouped_messages %}
+  <div class="msg-block" data-sender="{{ group.grouper.username }}">
+    {% if group.grouper == request.user %}
+      {% for m in group.list %}
+        <div class="msg you" data-msg-id="{{ m.id }}">
+          <span>{{ m.text }}</span>
+          <div><small class="text-muted">{{ m.created_at|date:"H:i" }}</small></div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="msg-sender"><b>{{ group.grouper.username }}</b></div>
+      {% for m in group.list %}
+        <div class="msg other" data-msg-id="{{ m.id }}">
+          <span>{{ m.text }}</span>
+          <div><small class="text-muted">{{ m.created_at|date:"H:i" }}</small></div>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+{% endfor %}
+
+<!-- ✅ Proper hidden fields -->
+{% if messages_initial %}
+  <input type="hidden" id="lastMessageId" value="{{ messages_initial.last.id }}">
+{% else %}
+  <input type="hidden" id="lastMessageId" value="0">
+{% endif %}
+
+<input type="hidden" id="roomId" value="{{ room.id }}">

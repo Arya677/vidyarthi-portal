@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block main-content %}
+
+<!-- Google Fonts + Bootstrap Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+  :root {
+    --primary: #007bff;
+    --success: #28a745;
+    --info: #17b895;
+    --danger: #dc3545;
+    --warning: #ffc107;
+    --card-bg: #ffffff;
+    --text-muted: #6c757d;
+
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: linear-gradient(135deg, #f8fbff, #c4fdf6ff);
+    color: #333;
+    transition: all 0.3s ease;
+  }
+
+  /* Section Title */
+  .section-heading {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: #111;
+    text-align: center;
+    margin-bottom: 2rem;
+    position: relative;
+    transition: color 0.3s ease;
+  }
+  .section-heading::after {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--info));
+    border-radius: 2px;
+  }
+
+  /* Glassmorphism Card */
+  .glass-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, color 0.3s ease;
+    height: 100%;
+  }
+  .glass-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+  }
+
+  .card-icon {
+    width: 70px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 30px;
+    color: #fff;
+    margin: 0 auto 1rem auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+
+  .card-title {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 1.3rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .card-text {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+  }
+
+  /* Gradient Buttons */
+  .btn-gradient {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    background: linear-gradient(45deg, var(--primary), #00f2fe);
+    border: none;
+    color: #fff;
+    border-radius: 30px;
+    padding: 0.6rem 1.5rem;
+    transition: all 0.3s;
+    letter-spacing: 0.3px;
+  }
+  .btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+    color: #fff;
+  }
+
+  /* Back button */
+  .btn-outline-secondary {
+    border-radius: 30px;
+    font-weight: 500;
+    font-family: var(--font-body);
+    padding: 0.5rem 1.3rem;
+    transition: all 0.3s ease;
+  }
+  .btn-outline-secondary:hover {
+    background: #444;
+    color: #fff;
+  }
+
+  /* Dark Mode */
+  body.dark-mode {
+    background: radial-gradient(circle at top left, #1f1c2c, #313131);
+    color: #fff;
+  }
+  body.dark-mode .section-heading {
+    color: #fff;
+  }
+  body.dark-mode .glass-card {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+  }
+  body.dark-mode .card-text {
+    color: #ddd;
+  }
+  body.dark-mode .btn-outline-secondary {
+    border-color: #fff;
+    color: #fff;
+  }
+  body.dark-mode .btn-outline-secondary:hover {
+    background: #444;
+    color: #fff;
+  }
+
+  /* Responsive Fix */
+  @media (max-width: 576px) {
+    .section-heading {
+      font-size: 1.6rem;
+    }
+    .card-title {
+      font-size: 1.1rem;
+    }
+  }
+</style>
+
+<div class="py-2">
+  <h2 class="section-heading"><i class="bi bi-pencil-square text-primary mb-4"></i> Marks Management</h2>
+  <p class="text-center text-muted mb-5">Manage and view student results</p>
+
+  <div class="row justify-content-center g-4">
+    <!-- View Results Card -->
+    <div class="col-12 col-sm-6 col-lg-5 mb-2">
+      <div class="glass-card p-4 text-center">
+        <div class="card-icon" style="background: var(--primary);">
+          <i class="bi bi-bar-chart-line-fill"></i>
+        </div>
+        <h4 class="card-title">View Results</h4>
+        <p class="card-text">Check and analyze student marks.</p>
+        <a href="{% url 'faculty:view_results' %}" class="btn btn-gradient mt-1">Open</a>
+      </div>
+    </div>
+
+    <!-- Manage Marks Card -->
+    <div class="col-12 col-sm-6 col-lg-5">
+      <div class="glass-card p-4 text-center">
+        <div class="card-icon" style="background: var(--success);">
+          <i class="bi bi-journal-text"></i>
+        </div>
+        <h4 class="card-title">Manage Marks</h4>
+        <p class="card-text">Enter or update student marks semester-wise.</p>
+        <a href="{% url 'faculty:manage_marks' %}" class="btn btn-gradient mt-1">Open</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back Button -->
+  <div class="text-center mt-5">
+    <a href="{% url 'faculty:faculty_dashboard' %}" class="btn btn-outline-secondary btn-pill px-4">
+      ← Back
+    </a>
+  </div>
+</div>
+
+<!-- Dark Mode Script -->
+<script>
+  const toggleBtn = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+
+  // ✅ Page load pe localStorage se theme set karo
+  if (localStorage.getItem('theme') === 'dark') {
+    document.body.classList.add('dark-mode');
+    if(themeIcon){
+      themeIcon.classList.remove('bi-moon-fill');
+      themeIcon.classList.add('bi-sun-fill');
+    }
+  }
+
+  // ✅ Toggle button click event
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      
+      if(document.body.classList.contains('dark-mode')){
+        localStorage.setItem('theme', 'dark');
+        themeIcon.classList.remove('bi-moon-fill');
+        themeIcon.classList.add('bi-sun-fill');
+      } else {
+        localStorage.setItem('theme', 'light');
+        themeIcon.classList.remove('bi-sun-fill');
+        themeIcon.classList.add('bi-moon-fill');
+      }
+    });
+  }
+</script>
+
+{% endblock %}

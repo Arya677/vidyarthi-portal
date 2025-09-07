@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% load static %}
+{% block main-content %}
+
+<!-- Google Fonts + Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+:root {
+  --primary:#007bff;
+  --success:#28a745;
+  --info:#17b895;
+  --warning:#ffc107;
+  --danger:#dc3545;
+  --card-bg:rgba(255,255,255,0.7);
+  --card-border:rgba(0,0,0,0.08);
+
+  --font-heading:'Outfit',sans-serif;
+  --font-body:'Inter',sans-serif;
+
+  --text-color:#111;
+  --muted:#666;
+}
+
+[data-theme="dark"] {
+  --card-bg:rgba(18,18,18,0.55);
+  --card-border:rgba(255,255,255,0.18);
+  --text-color:#f5f5f5;
+  --muted:#aaa;
+}
+
+body {
+  font-family:var(--font-body);
+  background:linear-gradient(135deg,#f8fbff,#c4fdf6ff);
+  color:var(--text-color);
+  transition:background .4s ease,color .4s ease;
+}
+
+[data-theme="dark"] body {
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+}
+
+/* Title */
+.section-heading {
+  font-family:var(--font-heading);
+  font-size:2rem;font-weight:700;
+  text-align:center;margin-bottom:1rem;
+  color:var(--text-color);
+  position:relative;
+  display:flex;justify-content:center;align-items:center;gap:10px;
+}
+.section-heading::after{
+  content:"";position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
+  width:90px;height:3px;
+  background:linear-gradient(90deg,var(--primary),var(--info));
+  border-radius:2px;
+}
+
+/* Card (Glassmorphism) */
+.glass-card{
+  background:var(--card-bg);
+  border:1px solid var(--card-border);
+  border-radius:20px;
+  backdrop-filter:blur(16px) saturate(180%);
+  -webkit-backdrop-filter:blur(16px) saturate(180%);
+  box-shadow:0 6px 20px rgba(0,0,0,.12);
+  transition:.3s;
+  margin-bottom:1.5rem;
+  color:var(--text-color);
+}
+.glass-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 28px rgba(0,0,0,.2);
+}
+
+/* Labels */
+.form-label{
+  font-weight:600;font-size:.95rem;
+  font-family:var(--font-body);
+  display:flex;align-items:center;gap:6px;
+  color:var(--text-color);
+}
+
+/* Gradient Button */
+.btn-gradient{
+  font-family:var(--font-heading);font-weight:600;
+  background:linear-gradient(45deg,var(--primary),#00f2fe);
+  border:none;color:#fff;border-radius:30px;
+  padding:.6rem 1.5rem;
+  transition:.3s;letter-spacing:.3px;
+}
+.btn-gradient:hover{
+  transform:translateY(-2px);
+  box-shadow:0 6px 14px rgba(0,0,0,.25);
+}
+
+/* Back Button */
+.btn-outline-secondary{
+  border-radius:30px;padding:.55rem 1.3rem;font-weight:500;
+  border:1px solid var(--muted);color:var(--text-color);
+}
+.btn-outline-secondary:hover{
+  background:linear-gradient(45deg,#444,#222);
+  color:#fff;border:none;
+}
+
+/* Status Card */
+.alert{
+  border-radius:15px;padding:1.2rem 1.5rem;
+  font-family:var(--font-body);
+  color:var(--text-color);
+}
+.alert-info{
+  background:linear-gradient(135deg,#66a6ff,#89f7fe);
+  color:#fff;border:none;
+}
+[data-theme="dark"] .alert-info{
+  background:linear-gradient(135deg,#0f9b0f,#007bff);
+  color:#fff;
+}
+.alert-info h5{color:#fff;font-weight:700}
+
+/* Badges */
+.badge{font-weight:600;font-size:.8rem;padding:.4rem .7rem;border-radius:12px}
+.badge.bg-warning{color:#222}
+.badge.bg-success{
+  background:linear-gradient(45deg,#43e97b,#38f9d7)!important;
+}
+
+@media(max-width:576px){
+  .section-heading{font-size:1.6rem}
+  .form-label{font-size:.85rem}
+  .btn-gradient,.btn-outline-secondary{width:100%;margin-top:.5rem}
+}
+</style>
+
+<div class="py-3">
+
+  <!-- Page Title -->
+  <h2 class="section-heading">
+    <i class="bi bi-person-check-fill text-success"></i> Student Verification
+  </h2>
+  <p class="text-center text-muted mb-4">Verify your student details & status.</p>
+
+  <div class="glass-card p-4">
+    <div class="card-body">
+
+      <!-- Profile -->
+      <h5 class="fw-bold mb-3"><i class="bi bi-person-badge"></i> Your Profile</h5>
+      <div class="row mb-3">
+        <div class="col-md-6"><p><strong>Full Name:</strong> {{ student.full_name }}</p></div>
+        <div class="col-md-6"><p><strong>Email:</strong> {{ student.user.email }}</p></div>
+      </div>
+      <hr>
+
+      <!-- Form / Status -->
+      {% if not existing_request or existing_request.status == "REJECTED" %}
+        <!-- Verification Form -->
+        <form method="POST">
+          {% csrf_token %}
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="courseSelect" class="form-label"><i class="bi bi-book"></i> Select Course</label>
+              <select name="course" id="courseSelect" class="form-select form-control" required>
+                <option value="">-- Select Course --</option>
+                {% for c in courses %}
+                  <option value="{{ c.id }}">{{ c.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="semesterSelect" class="form-label"><i class="bi bi-layers"></i> Select Semester</label>
+              <select name="semester" id="semesterSelect" class="form-select form-control" required>
+                <option value="">-- Select Semester --</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label"><i class="bi bi-person-workspace"></i> Assigned Faculty</label>
+            <input type="text" id="facultyName" class="form-control" value="Select course & semester" readonly>
+          </div>
+          <div class="text-center mt-3">
+            <button type="submit" class="btn btn-gradient px-5">Apply for Verification</button>
+          </div>
+        </form>
+
+      {% else %}
+        <!-- Status Card -->
+        <div class="alert alert-info shadow-sm">
+          <h5><i class="bi bi-info-circle"></i> Your Verification Status</h5>
+          <p><strong>Course:</strong> {{ existing_request.course.name }}</p>
+          <p><strong>Semester:</strong> {{ existing_request.semester }}</p>
+          <p><strong>Status:</strong> 
+            {% if existing_request.status == "PENDING" %}
+              <span class="badge bg-warning">Pending</span>
+            {% elif existing_request.status == "APPROVED" %}
+              <span class="badge bg-success">Approved</span>
+            {% endif %}
+          </p>
+          <p><strong>Assigned Faculty:</strong> 
+            {% if existing_request.faculty %}
+              {{ existing_request.faculty.name }}
+            {% else %}
+              Not Assigned
+            {% endif %}
+          </p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="text-center mt-2">
+    <a href="{% url 'students:student_dashboard' %}" class="btn btn-outline-secondary">← Back</a>
+  </div>
+</div>
+
+<!-- JS -->
+{% if not existing_request or existing_request.status == "REJECTED" %}
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+  const courseSelect=document.getElementById("courseSelect");
+  const semSelect=document.getElementById("semesterSelect");
+  const facultyName=document.getElementById("facultyName");
+  if(courseSelect&&semSelect){
+    courseSelect.addEventListener("change",function(){
+      const courseId=this.value;
+      semSelect.innerHTML='<option>Loading...</option>';
+      facultyName.value="Select semester to load faculty";
+      if(courseId){
+        fetch(`/student/api/course/${courseId}/semesters/`)
+        .then(res=>res.json()).then(data=>{
+          semSelect.innerHTML='<option value="">-- Select Semester --</option>';
+          if(data.ok){
+            for(let i=1;i<=data.total_semesters;i++){
+              semSelect.innerHTML+=`<option value="${i}">Semester ${i}</option>`;
+            }
+          }
+        });
+      }else{semSelect.innerHTML='<option>-- Select Semester --</option>';facultyName.value="Select course & semester";}
+    });
+    semSelect.addEventListener("change",function(){
+      const courseId=courseSelect.value;const semester=semSelect.value;
+      if(courseId&&semester){
+        facultyName.value="Loading faculty...";
+        fetch(`/student/api/course/${courseId}/semester/${semester}/faculty/`)
+        .then(res=>res.json()).then(data=>{
+          facultyName.value=(data.ok&&data.faculty_name)?data.faculty_name:"No faculty assigned";
+        });
+      }
+    });
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

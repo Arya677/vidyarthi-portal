@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+{% block main-content %}
+
+<div class="container pt-2 pb-2">
+
+  <h2 class="dashboard-title text-center mb-5">
+    <span class="icon-circle"><i class="bi bi-mortarboard-fill"></i></span> Faculty Dashboard
+  </h2>
+
+  <div class="row g-4">
+
+    <!-- My Profile -->
+    <div class="col-12 col-sm-6 col-lg-4 mb-4">
+      <div class="dash-card text-center p-4">
+        <div class="dash-icon text-white mx-auto mb-3" style="background: var(--primary);">
+          <i class="bi bi-person-fill"></i>
+        </div>
+        <h5 class="fw-bold mb-2">My Profile</h5>
+        <p>View & update your profile details</p>
+        <a href="{% url 'faculty:faculty_profile' %}" class="btn btn-gradient w-100">Go</a>
+      </div>
+    </div>
+
+    <!-- Time Table -->
+    <div class="col-12 col-sm-6 col-lg-4 mb-4">
+      <div class="dash-card text-center p-4">
+        <div class="dash-icon text-white mx-auto mb-3" style="background: var(--warning);">
+          <i class="bi bi-calendar3-week"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Time Table</h5>
+        <p>Create & manage timetable</p>
+        <a href="{% url 'faculty:timetable_dashboard' %}" class="btn btn-gradient w-100">Go</a>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="col-12 col-sm-6 col-lg-4 mb-4">
+      <div class="dash-card text-center p-4">
+        <div class="dash-icon text-white mx-auto mb-3" style="background: var(--primary);">
+          <i class="bi bi-chat-dots-fill"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Messages</h5>
+        <p>Check & reply to student queries</p>
+        <a href="{% url 'chat:messages_inbox' %}" class="btn btn-gradient w-100">Go</a>
+      </div>
+    </div>
+
+    <!-- Attendance -->
+    <div class="col-12 col-sm-6 col-lg-4 mb-4">
+      <div class="dash-card text-center p-4">
+        <div class="dash-icon text-white mx-auto mb-3" style="background: var(--success);">
+          <i class="bi bi-calendar-check"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Attendance</h5>
+        <p>Mark attendance & view records</p>
+        <a href="{% url 'faculty:faculty_attendance' %}" class="btn btn-gradient w-100">Go</a>
+      </div>
+    </div>
+
+    <!-- Assignments -->
+    <div class="col-12 col-sm-6 col-lg-4 mb-4">
+      <div class="dash-card text-center p-4">
+        <div class="dash-icon text-white mx-auto mb-3" style="background: var(--info);">
+          <i class="bi bi-book"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Assignments</h5>
+        <p>Create & upload assignments</p>
+        <a href="{% url 'faculty:faculty_assignments' %}" class="btn btn-gradient w-100">Go</a>
+      </div>
+    </div>
+
+    <!-- Announcements -->
+    <div class="col-12 col-sm-6 col-lg-4 mb-4">
+      <div class="dash-card text-center p-4">
+        <div class="dash-icon text-white mx-auto mb-3" style="background: var(--danger);">
+          <i class="bi bi-megaphone-fill"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Announcements</h5>
+        <p>Post or view notices & updates</p>
+        <a href="{% url 'faculty:faculty_announcement_list' %}" class="btn btn-gradient w-100">Go</a>
+      </div>
+    </div>
+
+    <!-- Marks Entry -->
+    <div class="col-12 col-sm-6 col-lg-4 mb-4">
+      <div class="dash-card text-center p-4">
+        <div class="dash-icon text-white mx-auto mb-3" style="background: var(--secondary);">
+          <i class="bi bi-pencil-square"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Marks Entry</h5>
+        <p>Enter and update student marks</p>
+        <a href="{% url 'faculty:marks_dashboard' %}" class="btn btn-gradient w-100">Go</a>
+      </div>
+    </div>
+
+    <!-- Student List -->
+    <div class="col-12 col-sm-6 col-lg-4 mb-4">
+      <div class="dash-card text-center p-4">
+        <div class="dash-icon text-white mx-auto mb-3" style="background: var(--dark);">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Student List</h5>
+        <p>View all your students</p>
+        <a href="{% url 'faculty:student_list' %}" class="btn btn-gradient w-100">Go</a>
+      </div>
+    </div>
+
+    <!-- Verify Students -->
+    <div class="col-12 col-sm-6 col-lg-4 mb-4">
+      <div class="dash-card text-center p-4">
+        <div class="dash-icon text-white mx-auto mb-3" style="background: var(--success);">
+          <i class="bi bi-person-check-fill"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Verify Students</h5>
+        <p>Pending students for your course.</p>
+        <a href="{% url 'faculty:manage_verifications' %}" class="btn btn-gradient w-100">Go</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --primary: #007bff;
+    --secondary: #6610f2;
+    --success: #28a745;
+    --danger: #dc3545;
+    --warning: #ffc107;
+    --info: #17b895ff;
+    --dark: #343a40;
+
+    --bg-light: #f8fbff;
+    --bg-light-2: #c4fdf6ff;
+    --card-bg: #ffffff;
+    --text-color: #333;
+    --text-muted: #6c757d;
+  }
+
+  body {
+    background: linear-gradient(135deg, var(--bg-light), var(--bg-light-2));
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text-color);
+    transition: background 0.5s ease, color 0.5s ease;
+  }
+
+  /* 🌙 Dark Mode */
+  body.dark-mode {
+    background: radial-gradient(circle at top left, #1f1c2c, #313131ff);
+    color: #fff;
+  }
+
+  body.dark-mode .dashboard-title {
+    color: #fff;
+  }
+
+  body.dark-mode .dash-card {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(12px);
+  }
+
+  body.dark-mode .dash-card p {
+    color: #e2e2e2;
+  }
+
+  /* Card Default */
+  .dash-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s ease;
+    height: 100%;
+  }
+
+  .dash-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+  }
+
+  /* Dashboard Title */
+  .dashboard-title {
+    font-size: 2.4rem;
+    font-weight: 700;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    padding-bottom: 12px;
+    color: #111;
+  }
+
+  .dashboard-title::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--info));
+    border-radius: 2px;
+  }
+
+  /* Icons */
+  .dash-icon {
+    width: 70px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 32px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  /* Buttons */
+  .btn-gradient {
+    font-weight: 600;
+    background: linear-gradient(45deg, var(--primary), #00f2fe);
+    border: none;
+    color: #fff;
+    border-radius: 30px;
+    padding: 0.6rem 1.5rem;
+    transition: 0.3s;
+  }
+
+  .btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+  }
+
+  /* Toggle Button */
+  .btn-toggle {
+    border: none;
+    background: transparent;
+    font-size: 1.5rem;
+    color: #111;
+    cursor: pointer;
+  }
+  body.dark-mode .btn-toggle {
+    color: #fff;
+  }
+
+  .icon-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--info));
+    color: #fff;
+    font-size: 1.4rem;
+  }
+
+  @media (max-width: 576px) {
+    .dash-icon { width: 60px; height: 60px; font-size: 26px; }
+    .dashboard-title { font-size: 1.8rem; }
+  }
+</style>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<script>
+  const toggleBtn = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+
+  // ✅ Page load pe localStorage se theme set karo
+  if (localStorage.getItem('theme') === 'dark') {
+    document.body.classList.add('dark-mode');
+    if(themeIcon){
+      themeIcon.classList.remove('bi-moon-fill');
+      themeIcon.classList.add('bi-sun-fill');
+    }
+  }
+
+  // ✅ Toggle button click event
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      
+      if(document.body.classList.contains('dark-mode')){
+        localStorage.setItem('theme', 'dark');
+        themeIcon.classList.remove('bi-moon-fill');
+        themeIcon.classList.add('bi-sun-fill');
+      } else {
+        localStorage.setItem('theme', 'light');
+        themeIcon.classList.remove('bi-sun-fill');
+        themeIcon.classList.add('bi-moon-fill');
+      }
+    });
+  }
+</script>
+
+{% endblock main-content %}

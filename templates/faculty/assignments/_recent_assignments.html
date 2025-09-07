@@ -1,0 +1,158 @@
+{% load tz %}
+
+<style>
+  /* Light Mode (Default) */
+  .assignment-table-container {
+    transition: all 0.3s ease;
+  }
+
+  .assignment-table-container table {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .assignment-table-container thead {
+    background: #e3f2fd;
+    color: #222;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .assignment-table-container tbody td {
+    transition: color 0.3s;
+  }
+
+  /* Dark Mode */
+  body.dark-mode .assignment-table-container table {
+    background: rgba(30, 30, 30, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  body.dark-mode .assignment-table-container thead {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+
+  body.dark-mode .assignment-table-container tbody td {
+    color: #e2e2e2;
+  }
+
+  body.dark-mode .assignment-table-container .badge {
+    background: rgba(255,255,255,0.1) !important;
+    color: #fff !important;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  body.dark-mode .assignment-table-container small,
+  body.dark-mode .assignment-table-container i {
+    color: #ccc !important;
+  }
+
+  body.dark-mode .alert-info {
+    background: rgba(40, 40, 40, 0.8);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+  }
+
+  body.dark-mode .btn-outline-danger {
+    border-color: #ff6b6b;
+    color: #ff6b6b;
+  }
+  body.dark-mode .btn-outline-danger:hover {
+    background: #ff6b6b;
+    color: #fff;
+  }
+</style>
+
+<div class="assignment-table-container">
+  {% if recent_assignments %}
+    <div class="table-responsive shadow-sm rounded-3">
+      <table class="table align-middle table-hover mb-0">
+        <thead>
+          <tr>
+            <th style="width: 60px;">#</th>
+            <th>Title</th>
+            <th>Subject</th>
+            <th>Due Date</th>
+            <th>Uploaded</th>
+            <th class="text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in recent_assignments %}
+            <tr id="row-{{ a.id }}">
+              <!-- Assignment No -->
+              <td>
+                <span class="badge bg-gradient text-white px-3 py-2 rounded-pill shadow-sm" 
+                      style="background: linear-gradient(135deg, #4e73df, #224abe); font-size: 0.85rem;">
+                  #{{ a.assignment_no }}
+                </span>
+              </td>
+
+              <!-- Title -->
+              <td class="fw-semibold">{{ a.title }}</td>
+
+              <!-- Subject -->
+              <td class="text-muted">{{ a.subject.name }}</td>
+
+              <!-- Due Date -->
+              <td>
+                <span class="badge bg-light text-dark border">
+                  <i class="bi bi-calendar-event text-primary"></i> {{ a.due_date|date:"d M, Y" }}
+                </span>
+              </td>
+
+              <!-- Uploaded -->
+              <td>
+                <small class="text-muted">
+                  <i class="bi bi-clock-history"></i> {{ a.uploaded_at|localtime|date:"d M, Y h:i A" }}
+                </small>
+              </td>
+
+              <!-- Actions -->
+              <td class="text-center">
+                <button class="btn btn-sm btn-outline-danger rounded-pill px-3 shadow-sm" onclick="deleteAssignment({{ a.id }})">
+                  <i class="bi bi-trash"></i> 
+                </button>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-info text-center shadow-sm rounded-3">
+      <i class="bi bi-info-circle"></i> No recent assignments for this Course & Semester.
+    </div>
+  {% endif %}
+</div>
+
+<!-- Dark Mode Script (same as timetable page) -->
+<script>
+  const toggleBtn = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+
+  if (localStorage.getItem('theme') === 'dark') {
+    document.body.classList.add('dark-mode');
+    if(themeIcon){
+      themeIcon.classList.remove('bi-moon-fill');
+      themeIcon.classList.add('bi-sun-fill');
+    }
+  }
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      
+      if(document.body.classList.contains('dark-mode')){
+        localStorage.setItem('theme', 'dark');
+        themeIcon.classList.remove('bi-moon-fill');
+        themeIcon.classList.add('bi-sun-fill');
+      } else {
+        localStorage.setItem('theme', 'light');
+        themeIcon.classList.remove('bi-sun-fill');
+        themeIcon.classList.add('bi-moon-fill');
+      }
+    });
+  }
+</script>

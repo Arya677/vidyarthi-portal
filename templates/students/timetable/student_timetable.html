@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% load static %}
+{% load form_tags %}
+
+{% block main-content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<div class="py-2">
+
+  <!-- Page Header -->
+  <div class="text-center mb-4">
+    <h2 class="section-heading">
+      <i class="bi bi-calendar-week text-primary"></i> My Timetable
+    </h2>
+    <p class="text-muted">Your weekly class schedule at a glance</p>
+  </div>
+
+  <!-- Today's Classes -->
+  {% if is_holiday %}
+    <div class="glass-card p-3 mb-4 text-center">
+      <h5 class="fw-bold text-danger">
+        <i class="bi bi-emoji-smile"></i> Sunday Holiday 🎉
+      </h5>
+      <p class="text-muted">No classes scheduled today.</p>
+    </div>
+  {% elif today_classes %}
+    <div class="glass-card p-3 mb-4 today-card">
+      <h5 class="fw-bold mb-3 text-success">
+        <i class="bi bi-lightning-charge-fill"></i> Today's Classes ({{ today_day }})
+      </h5>
+      <ul class="list-group list-group-flush">
+        {% for entry in today_classes %}
+          <li class="list-group-item d-flex justify-content-between align-items-center today-row">
+            <div>
+              <div class="fw-semibold">Period {{ entry.period_number }} - {{ entry.subject.name }}</div>
+              <div class="text-muted small">Teacher: {{ entry.assigned_teacher.name }}</div>
+            </div>
+            <span class="badge bg-success text-light p-2 rounded-pill today-time">
+              {{ period_times|get_item:entry.period_number }}
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <!-- Weekly Timetable -->
+  <div class="glass-card p-4 mb-4">
+    <h4 class="fw-bold mb-3 text-center text-primary">
+      <i class="bi bi-calendar-range"></i> Weekly Timetable
+    </h4>
+    <div class="table-responsive">
+      <table class="table table-bordered text-center align-middle timetable-table">
+        <thead>
+          <tr>
+            <th style="min-width:120px;"><i class="bi bi-clock-fill"></i> Period</th>
+            {% for day in days %}
+              <th {% if day == today_day %}class="today-col"{% endif %}>{{ day }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for period in periods %}
+            <tr>
+              <th class="fw-semibold bg-light text-dark">
+                Period {{ period }}<br>
+                <span class="text-muted small">{{ period_times|get_item:period }}</span>
+              </th>
+              {% for day in days %}
+                {% with day_entries=timetable|get_item:day %}
+                  {% if day_entries %}
+                    {% with entry=day_entries|get_item:period %}
+                      <td {% if day == today_day %}class="today-col"{% endif %}>
+                        {% if entry %}
+                          <div class="fw-semibold">{{ entry.subject.name }}</div>
+                          <div class="text-muted small">{{ entry.assigned_teacher.name }}</div>
+                        {% else %}
+                          <span class="text-muted">-</span>
+                        {% endif %}
+                      </td>
+                    {% endwith %}
+                  {% else %}
+                    <td><span class="text-muted">-</span></td>
+                  {% endif %}
+                {% endwith %}
+              {% endfor %}
+            </tr>
+
+            {% if period == lunch_break_after %}
+              <tr class="lunch-row text-center">
+                <td colspan="{{ days|length|add:'1' }}">
+                  🍱 LUNCH BREAK <span class="text-muted">({{ lunch_time }})</span>
+                </td>
+              </tr>
+            {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Back Button -->
+  <div class="text-center mt-4">
+    <a href="{% url 'students:student_dashboard' %}" class="btn btn-outline-secondary rounded-pill">
+      ← Back
+    </a>
+  </div>
+</div>
+
+<style>
+  :root {
+    --primary: #007bff;
+    --success: #28a745;
+    --danger: #dc3545;
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: linear-gradient(135deg, #f8fbff, #c4fdf6ff);
+    color: #333;
+  }
+
+  .section-heading {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: #111;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+  }
+  .section-heading::after {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), #17b895);
+    border-radius: 2px;
+  }
+
+  /* Glassmorphism Card */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    padding: 1.2rem;
+    transition: all 0.3s ease;
+  }
+
+  /* Dark Mode Override */
+  [data-theme="dark"] .glass-card {
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    color: #f5f5f5;
+  }
+
+  /* ✅ Dark mode heading white */
+  [data-theme="dark"] .section-heading {
+    color: #fff;
+  }
+
+  /* ✅ Dark mode table text white */
+  [data-theme="dark"] .timetable-table th,
+  [data-theme="dark"] .timetable-table td {
+    color: #fff;
+  }
+
+  .today-card {
+    border: 2px solid var(--success);
+    background: rgba(40, 167, 69, 0.1);
+  }
+  .today-row {
+    background: rgba(40, 167, 69, 0.05);
+  }
+  .today-col {
+    background: rgba(40, 167, 69, 0.08);
+    font-weight: 600;
+  }
+
+  .timetable-table {
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .timetable-table th {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    background: rgba(255,255,255,0.2);
+    color: #222;
+  }
+  [data-theme="dark"] .timetable-table th {
+    background: rgba(0,0,0,0.4);
+    color: #fff;
+  }
+  .timetable-table td {
+    transition: background 0.3s;
+    color: #333;
+  }
+  [data-theme="dark"] .timetable-table td {
+    color: #fff;
+  }
+  .timetable-table td:hover {
+    background: rgba(255,255,255,0.1);
+  }
+
+  .lunch-row {
+    background: linear-gradient(90deg, #fceabb, #f8b500) !important;
+    font-weight: 600;
+    color: #333;
+  }
+  [data-theme="dark"] .lunch-row {
+    color: #111;
+  }
+
+  @media (max-width:576px) {
+    .timetable-table { font-size: 0.85rem; }
+    .table-responsive { overflow-x: auto; }
+    .glass-card { padding: 1rem; }
+  }
+</style>
+
+
+{% endblock %}

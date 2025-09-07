@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block main-content %}
+<div class="py-2">
+  <h3>💬 Class Chat</h3>
+
+  <div class="mb-3">
+    {% if mode == "faculty" %}
+      <select id="courseSelect" class="form-select">
+        <option value="">-- Select Class --</option>
+        {% for opt in class_options %}
+          <option value="{{ opt.course__id }}" data-sem="{{ opt.semester }}">
+            {{ opt.course__name }} (Sem {{ opt.semester }})
+          </option>
+        {% endfor %}
+      </select>
+    {% elif mode == "student" %}
+      <input type="hidden" id="courseSelect" value="{{ student_course.id }}">
+      <input type="hidden" id="semSelect" value="{{ student_semester }}">
+      <p>{{ student_course.name }} (Sem {{ student_semester }})</p>
+    {% endif %}
+  </div>
+
+  <div id="chatPanel" class="card" style="display:none;">
+    <div id="messagesBox" class="p-3"
+         style="height:300px; overflow-y:auto; background:#f9f9f9;">
+    </div>
+    <form id="sendForm" class="d-flex border-top">
+      {% csrf_token %}
+      <input type="text" id="msgInput" class="form-control border-0"
+             placeholder="Type a message...">
+      <button class="btn btn-primary" type="submit">Send</button>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  const courseSel = document.getElementById("courseSelect");
+  const semSel = document.getElementById("semSelect");
+  const panel = document.getElementById("chatPanel");
+  const msgBox = document.getElementById("messagesBox");
+  const sendForm = document.getElementById("sendForm");
+  const msgInput = document.getElementById("msgInput");
+
+  let roomId=null, lastId=0;
+
+  // --- Get CSRF Token properly ---
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i=0; i<cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+  const csrftoken = getCookie('csrftoken');
+
+  // --- Load chat room (initial messages) ---
+  async function loadChat(c,s){
+    const res = await fetch(`/chat/room/?course_id=${c}&semester=${s}`, {
+      headers: {"X-Requested-With":"XMLHttpRequest"}
+    });
+    const html = await res.text();
+    panel.style.display='';
+    msgBox.innerHTML = html;
+
+    // hidden input roomId add karo (views se aata h _messages.html me)
+    const hidden = msgBox.querySelector("#roomId");
+    if(hidden) roomId = hidden.value;
+
+    // reset lastId
+    const lastMsg = msgBox.querySelector(".msg-row:last-child");
+    lastId = lastMsg ? parseInt(lastMsg.dataset.id,10) : 0;
+
+    poll();
+  }
+
+  // --- Poll for new messages ---
+  async function poll(){
+    if(!roomId) return;
+    try{
+      const res = await fetch(`/chat/api/messages/?room_id=${roomId}&after=${lastId}`);
+      const data = await res.json();
+      if(data.ok){
+        data.messages.forEach(m=>{
+          const div=document.createElement("div");
+          div.className="msg-row";
+          div.dataset.id=m.id;
+          div.innerHTML=`<b>${m.sender}:</b> ${m.text} <small>${m.created}</small>`;
+          msgBox.appendChild(div);
+          lastId = m.id;
+          msgBox.scrollTop = msgBox.scrollHeight;
+        });
+      }
+    }catch(e){console.error(e);}
+    setTimeout(poll,3000);
+  }
+
+  // --- Send message ---
+  sendForm.addEventListener("submit",async e=>{
+    e.preventDefault();
+    if(!msgInput.value.trim()) return;
+    const fd=new FormData();
+    fd.append("room_id",roomId);
+    fd.append("text",msgInput.value);
+
+    await fetch("/chat/api/send/",{
+      method:"POST",
+      body:fd,
+      headers:{'X-CSRFToken': csrftoken}
+    });
+    msgInput.value="";
+  });
+
+  // --- Faculty selection ---
+  courseSel?.addEventListener("change",()=>{
+    const opt = courseSel.options[courseSel.selectedIndex];
+    if(opt.value) loadChat(opt.value,opt.dataset.sem);
+  });
+
+  // --- Student auto join ---
+  if(semSel){ loadChat(courseSel.value, semSel.value); }
+})();
+</script>
+{% endblock %}

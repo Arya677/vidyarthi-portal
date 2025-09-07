@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block main-content %}
+
+<!-- Fonts + Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+:root {
+    --primary: #00d2ff;
+    --secondary: #6c757d;
+    --success: #28a745;
+    --danger: #dc3545;
+    --info: #17b895;
+    --warning: #ffc107;
+    --dark-bg: rgba(25,25,25,0.7);
+    --card-bg: rgba(35,35,35,0.6);
+    --text-muted: #aaa;
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+}
+
+body {
+    font-family: var(--font-body);
+    background: linear-gradient(135deg, #1c1c1c, #111111);
+    color: #eee;
+}
+
+/* Chat Header */
+.chat-header {
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(12px);
+    color: #fff;
+    border-radius: 18px 18px 0 0;
+    padding: 0.8rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 1rem;
+}
+.chat-header h6 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+/* Chat Wrapper */
+#chatWrapper {
+    display: flex;
+    flex-direction: column;
+    height: 70vh;
+    border-radius: 0 0 18px 18px;
+    overflow: hidden;
+    background: var(--card-bg);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.6);
+}
+
+/* Messages Box */
+#messagesBox {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    background: rgba(0,0,0,0.4);
+    color: #eee;
+}
+
+/* Message Form */
+#sendForm {
+    display: flex;
+    padding: 8px 10px;
+    background: rgba(0,0,0,0.5);
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+#msgInput {
+    border-radius: 30px;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 0.5rem 1rem;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    flex: 1;
+    background: rgba(50,50,50,0.6);
+    color: #eee;
+}
+
+/* Buttons */
+.btn-gradient {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    background: linear-gradient(45deg, #00d2ff, #0177a2);
+    border: none;
+    color: #fff;
+    border-radius: 30px;
+    padding: 0.45rem 1rem;
+    font-size: 0.85rem;
+    transition: all 0.3s;
+}
+.btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    color: #fff;
+}
+
+/* Messages */
+.msg {
+    margin: 6px 0;
+    max-width: 75%;
+    word-wrap: break-word;
+    font-size: 0.9rem;
+}
+.msg.you {
+    margin-left: auto;
+    text-align: right;
+}
+.msg.you span {
+    background: linear-gradient(135deg, #0077ff, #00d2ff);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 16px 16px 0 16px;
+    display: inline-block;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+}
+.msg.other span {
+    background: rgba(255,255,255,0.1);
+    color: #eee;
+    padding: 6px 12px;
+    border-radius: 16px 16px 16px 0;
+    display: inline-block;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+.msg small {
+    font-size: 0.7rem;
+    color: #aaa;
+    display: block;
+    margin-top: 2px;
+}
+
+/* Scrollbar Styling */
+#messagesBox::-webkit-scrollbar {
+    width: 6px;
+}
+#messagesBox::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.2);
+    border-radius: 3px;
+}
+
+/* Mobile Optimizations */
+@media (max-width: 576px) {
+    .chat-header {
+        font-size: 0.9rem;
+        padding: 0.6rem 0.8rem;
+    }
+    #msgInput {
+        font-size: 0.85rem;
+        padding: 0.4rem 0.8rem;
+    }
+    .btn-gradient {
+        font-size: 0.8rem;
+        padding: 0.35rem 0.8rem;
+    }
+    .msg {
+        font-size: 0.8rem;
+        max-width: 80%;
+    }
+    .msg span {
+        padding: 5px 10px;
+    }
+    .msg small {
+        font-size: 0.65rem;
+    }
+}
+</style>
+
+<div class="py-2">
+
+  <!-- Header -->
+  <div class="chat-header shadow-sm">
+    <h6><i class="bi bi-chat-dots me-2"></i> {{ course.code }} — Semester {{ semester }}</h6>
+    <div>
+      <a href="{% url 'chat:messages_inbox' %}" class="btn btn-light btn-sm rounded-pill">
+        <i class="bi bi-arrow-left"></i> Back
+      </a>
+      {% if request.user.faculty %}
+        <button id="clearChatBtn" class="btn btn-outline-light btn-sm rounded-pill ms-2">
+          <i class="bi bi-trash"></i> Clear
+        </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Chat Wrapper -->
+  <div id="chatWrapper">
+    
+    <!-- Messages -->
+    <div id="messagesBox">
+      {% for m in messages_initial %}
+        {% if m.sender_user == request.user %}
+          <div class="msg you" data-msg-id="{{ m.id }}">
+            <span>{{ m.text }}</span>
+            <small>{{ m.created_at|date:"H:i" }}</small>
+          </div>
+        {% else %}
+          <div class="msg other" data-msg-id="{{ m.id }}">
+            <span>{{ m.text }}</span>
+            <small>{{ m.sender_user.username }} • {{ m.created_at|date:"H:i" }}</small>
+          </div>
+        {% endif %}
+      {% empty %}
+        <p class="text-muted small">No messages yet. Say hello 👋</p>
+      {% endfor %}
+      <input type="hidden" id="lastMessageId" value="{{ messages_initial.last.id|default:0 }}">
+      <input type="hidden" id="roomId" value="{{ room.id }}">
+    </div>
+
+    <!-- Input -->
+    <form id="sendForm">
+      <input type="text" id="msgInput" class="form-control me-2" placeholder="Type a message...">
+      <button type="submit" id="sendBtn" class="btn btn-gradient">
+        <i class="bi bi-send"></i>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  const msgBox = document.getElementById("messagesBox");
+  const sendForm = document.getElementById("sendForm");
+  const msgInput = document.getElementById("msgInput");
+  const roomId = document.getElementById("roomId").value;
+  const clearBtn = document.getElementById("clearChatBtn");
+  let lastId = parseInt(document.getElementById("lastMessageId").value) || 0;
+
+  msgBox.scrollTop = msgBox.scrollHeight;
+
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i=0; i<cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+  const csrftoken = getCookie('csrftoken');
+
+  function appendMessage(m){
+    if(document.querySelector(`[data-msg-id="${m.id}"]`)) return;
+    let html = "";
+    if(m.is_self){
+      html = `<div class="msg you" data-msg-id="${m.id}">
+                <span>${m.text}</span>
+                <small>${m.created}</small>
+              </div>`;
+    } else {
+      html = `<div class="msg other" data-msg-id="${m.id}">
+                <span>${m.text}</span>
+                <small>${m.sender} • ${m.created}</small>
+              </div>`;
+    }
+    msgBox.insertAdjacentHTML("beforeend", html);
+    msgBox.scrollTop = msgBox.scrollHeight;
+  }
+
+  async function pollNew(){
+    try {
+      const res = await fetch(`/chat/api/messages/?room_id=${roomId}&after=${lastId}`);
+      const data = await res.json();
+      if(data.ok){
+        data.messages.forEach(m=>{
+          appendMessage(m);
+          lastId = m.id;
+        });
+      }
+    } catch(e){ console.error(e); }
+    setTimeout(pollNew, 3000);
+  }
+
+  sendForm.addEventListener("submit", async e=>{
+    e.preventDefault();
+    if(!msgInput.value.trim()) return;
+    const text = msgInput.value;
+    const fd = new FormData();
+    fd.append("room_id", roomId);
+    fd.append("text", text);
+
+    const res = await fetch("/chat/api/send/", {
+      method:"POST", 
+      body:fd, 
+      headers:{'X-CSRFToken': csrftoken}
+    });
+    const data = await res.json();
+
+    if(data.ok){
+      appendMessage({
+        id: data.id,
+        text: text,
+        sender: "You",
+        created: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+        is_self: true
+      });
+      lastId = data.id;
+      msgInput.value = "";
+    }
+  });
+
+  if(clearBtn){
+    clearBtn.addEventListener("click", async ()=>{
+      if(!confirm("Are you sure you want to clear all messages?")) return;
+      try {
+        const res = await fetch(`/chat/api/clear/${roomId}/`, {
+          method:"POST",
+          headers: {'X-CSRFToken': csrftoken}
+        });
+        const data = await res.json();
+        if(data.ok){
+          msgBox.innerHTML = '<p class="text-muted small">Chat cleared.</p>';
+          lastId = 0;
+        }
+      } catch(e){ console.error(e); }
+    });
+  }
+
+  pollNew();
+})();
+</script>
+
+{% endblock %}

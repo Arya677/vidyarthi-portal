@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block main-content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+  :root {
+    --primary: #007bff;
+    --success: #28a745;
+    --info: #17b895;
+    --warning: #ffc107;
+    --danger: #dc3545;
+    --card-bg: #ffffff;
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  body { 
+    font-family: var(--font-body); 
+    background: linear-gradient(135deg, #f8fbff, #c4fdf6ff); 
+    color:#333; 
+    transition: all 0.3s ease;
+  }
+
+  /* Section Heading */
+  .section-heading {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 1rem;
+    color: #111;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    transition: color 0.3s;
+  }
+  .section-heading::after {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 3px;
+    background: linear-gradient(90deg,var(--primary),var(--info));
+    border-radius: 2px;
+  }
+
+  /* Glass Card */
+  .glass-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    border: 1px solid rgba(0,0,0,0.08);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    transition: transform .3s, box-shadow .3s, background .3s, color .3s;
+    padding: 2rem;
+  }
+  .glass-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,.12); }
+
+  /* Table */
+  table th {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    background: #f1f5fb;
+    color: #222;
+    text-transform: uppercase;
+    transition: background 0.3s, color 0.3s;
+  }
+  table td { font-family: var(--font-body); transition: color 0.3s; }
+
+  /* Buttons */
+  .btn-gradient {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    background: linear-gradient(45deg,var(--primary),#00f2fe);
+    border: none;
+    color: #fff;
+    border-radius: 30px;
+    padding: 0.6rem 1.5rem;
+    transition: .3s;
+    letter-spacing: 0.3px;
+  }
+  .btn-gradient:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,.2); }
+
+  .btn-outline-secondary {
+    border-radius: 30px;
+    font-weight: 500;
+    font-family: var(--font-body);
+    padding: 0.5rem 1.3rem;
+    transition: all .3s;
+  }
+  .btn-outline-secondary:hover { background: #444; color: #fff; }
+
+  /* Dark Mode */
+  body.dark-mode {
+    background: radial-gradient(circle at top left, #1f1c2c, #313131);
+    color: #fff;
+  }
+  body.dark-mode .section-heading {
+    color: #fff;
+  }
+  body.dark-mode .glass-card {
+    background: rgba(30,30,30,0.7);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+  }
+  body.dark-mode table th {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+  body.dark-mode table td {
+    color: #e2e2e2;
+  }
+  body.dark-mode .btn-outline-secondary {
+    border-color: #fff;
+    color: #fff;
+  }
+  body.dark-mode .btn-outline-secondary:hover {
+    background: #444;
+    border-color: #fff;
+    color: #fff;
+  }
+  body.dark-mode .overall {
+    background: rgba(255,255,255,0.1) !important;
+    font-weight: 700;
+  }
+
+  @media(max-width:576px){
+    .section-heading { font-size: 1.6rem; }
+    table { font-size: 0.85rem; }
+  }
+</style>
+
+<div class="py-2">
+
+  <!-- Header -->
+  <div class="text-center mb-4">
+    <h2 class="section-heading"><i class="bi bi-journal-text text-primary"></i> Marksheet - {{ student.full_name }}</h2>
+    <p class="text-muted"><strong>Enrollment:</strong> {{ student.enrollment_number }}</p>
+  </div>
+
+  <!-- Marks Table -->
+  <div class="glass-card">
+    <div class="table-responsive">
+      <table class="table table-bordered text-center align-middle">
+        <thead>
+          <tr>
+            <th>S.No.</th>
+            <th class="text-start">Subject</th>
+            <th>Assignment</th>
+            <th>Midterm</th>
+            <th>Final</th>
+            <th>Total</th>
+            <th>Percentage</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in results %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td class="text-start">{{ r.subject.name }}</td>
+            <td>{{ r.assignment_marks }} </td>
+            <td>{{ r.midterm_marks }}</td>
+            <td>{{ r.final_marks }}</td>
+            <td>{{ r.total }}</td>
+            <td>{{ r.percentage }}%</td>
+          </tr>
+          {% endfor %}
+          <tr class="overall" style="background:#f1f5fb; font-weight:700;">
+            <td colspan="5" class="text-end">Overall</td>
+            <td>{{ total }}</td>
+            <td>{{ percentage }}%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Back Button -->
+  <div class="text-center mt-5">
+    <a href="{% url 'faculty:view_results' %}?course_id={{ selected_course_id }}&semester={{ selected_semester }}" class="btn btn-gradient">
+      ← Back
+    </a>
+  </div>
+
+</div>
+
+<!-- Dark Mode Script -->
+<script>
+  const toggleBtn = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+
+  if (localStorage.getItem('theme') === 'dark') {
+    document.body.classList.add('dark-mode');
+    if(themeIcon){
+      themeIcon.classList.remove('bi-moon-fill');
+      themeIcon.classList.add('bi-sun-fill');
+    }
+  }
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      if(document.body.classList.contains('dark-mode')){
+        localStorage.setItem('theme', 'dark');
+        themeIcon?.classList.replace('bi-moon-fill','bi-sun-fill');
+      } else {
+        localStorage.setItem('theme', 'light');
+        themeIcon?.classList.replace('bi-sun-fill','bi-moon-fill');
+      }
+    });
+  }
+</script>
+{% endblock %}

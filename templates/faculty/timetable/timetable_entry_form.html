@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+{% load static %}
+{% load form_tags %}
+
+{% block main-content %}
+
+<!-- Google Fonts + Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+  :root {
+    --primary: #007bff;
+    --success: #28a745;
+    --info: #17b895;
+    --danger: #dc3545;
+    --warning: #ffc107;
+    --card-bg: #ffffff;
+    --text-muted: #6c757d;
+
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: linear-gradient(135deg, #f8fbff, #c4fdf6ff);
+    color: #333;
+    transition: all 0.3s ease;
+  }
+
+  /* Section Title */
+  .section-heading {
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: #111;
+    text-align: center;
+    margin-bottom: 2rem;
+    position: relative;
+    transition: color 0.3s;
+  }
+  .section-heading::after {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--info));
+    border-radius: 2px;
+  }
+
+  /* Glassmorphism Card */
+  .glass-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, color 0.3s ease;
+    color: #333;
+  }
+  .glass-card:hover {
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  }
+
+  /* Labels */
+  .form-label {
+    font-weight: 600;
+    font-family: var(--font-heading);
+    color: #222;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.3s;
+  }
+
+  /* Gradient Buttons */
+  .btn-gradient {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    background: linear-gradient(45deg, var(--primary), #00f2fe);
+    border: none;
+    color: #fff !important;
+    border-radius: 30px;
+    padding: 0.6rem 1.5rem;
+    transition: all 0.3s;
+    letter-spacing: 0.3px;
+  }
+  .btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Cancel Button */
+  .btn-outline-secondary {
+    border-radius: 30px;
+    font-weight: 500;
+    font-family: var(--font-body);
+    padding: 0.6rem 1.4rem;
+    transition: all 0.3s ease;
+    color: #333;
+    border: 1px solid #333;
+  }
+  .btn-outline-secondary:hover {
+    background: #444;
+    color: #fff;
+    border-color: #444;
+  }
+
+  /* Dark Mode */
+  body.dark-mode {
+    background: radial-gradient(circle at top left, #1f1c2c, #313131);
+    color: #fff;
+  }
+
+  body.dark-mode .section-heading {
+    color: #fff;
+  }
+
+  body.dark-mode .form-label {
+    color: #fff;
+  }
+
+  body.dark-mode .glass-card {
+    background: rgba(255, 255, 255, 0.1); /* dark semi-transparent card */
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+  }
+
+  body.dark-mode .glass-card input,
+  body.dark-mode .glass-card select,
+  body.dark-mode .glass-card .form-control {
+    background: darkslategray;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  body.dark-mode .btn-outline-secondary {
+    border-color: #fff;
+    color: #fff;
+  }
+  body.dark-mode .btn-outline-secondary:hover {
+    background: #444;
+    border-color: #fff;
+    color: #fff;
+  }
+</style>
+
+<div class="py-2">
+
+  <!-- Page Title -->
+  <h2 class="section-heading">
+    {% if is_edit %}
+      <i class="bi bi-pencil text-primary"></i> Edit Timetable Entry
+    {% else %}
+      <i class="bi bi-plus-lg text-success"></i> Add Timetable Entry
+    {% endif %}
+  </h2>
+
+  <!-- Timetable Entry Form -->
+  <form method="post" class="glass-card p-4">
+    {% csrf_token %}
+
+    <!-- Hidden inputs only for Add Mode -->
+    {% if not is_edit %}
+      <input type="hidden" name="course" value="{{ request.GET.course }}">
+      <input type="hidden" name="semester" value="{{ request.GET.semester }}">
+      <input type="hidden" name="day" value="{{ request.GET.day }}">
+      <input type="hidden" name="period_number" value="{{ request.GET.period }}">
+    {% endif %}
+
+    <div class="row g-3">
+      <!-- Course -->
+      <div class="col-md-6 mb-3">
+        <label class="form-label"><i class="bi bi-mortarboard text-primary"></i> Course</label>
+        <input type="text" class="form-control" value="{{ form.instance.course.name }}" disabled>
+        <input type="hidden" name="course" value="{{ form.instance.course.id }}">
+      </div>
+
+      <!-- Semester -->
+      <div class="col-md-6 mb-3">
+        <label class="form-label"><i class="bi bi-journal-bookmark text-info"></i> Semester</label>
+        <input type="text" class="form-control" value="{{ form.instance.semester }}" disabled>
+        <input type="hidden" name="semester" value="{{ form.instance.semester }}">
+      </div>
+
+      <!-- Day -->
+      <div class="col-md-6 mb-3">
+        <label class="form-label"><i class="bi bi-calendar3 text-success"></i> Day</label>
+        <input type="text" class="form-control" value="{{ form.instance.day }}" disabled>
+        <input type="hidden" name="day" value="{{ form.instance.day }}">
+      </div>
+
+      <!-- Period Number -->
+      <div class="col-md-6 mb-3">
+        <label class="form-label"><i class="bi bi-clock-history text-warning"></i> Period Number</label>
+        <input type="text" class="form-control" value="{{ form.instance.period_number }}" disabled>
+        <input type="hidden" name="period_number" value="{{ form.instance.period_number }}">
+      </div>
+
+      <!-- Subject -->
+      <div class="col-md-6 mb-3">
+        <label class="form-label"><i class="bi bi-book text-danger"></i> Subject</label>
+        {{ form.subject|add_class:"form-control" }}
+      </div>
+
+      <!-- Assigned Teacher -->
+      <div class="col-md-6 mb-3">
+        <label class="form-label"><i class="bi bi-person-badge text-dark"></i> Assigned Teacher</label>
+        {{ form.assigned_teacher|add_class:"form-control" }}
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="mt-4 d-flex justify-content-between">
+      <a href="{% url 'faculty:faculty_timetable' %}?course={{ form.instance.course.id }}&semester={{ form.instance.semester }}"
+         class="btn btn-outline-secondary rounded-pill">
+         ← Back 
+      </a>
+      <button type="submit" class="btn btn-gradient"><i class="bi bi-save"></i> Save</button>
+    </div>
+  </form>
+</div>
+
+<!-- Dark Mode Script -->
+<script>
+  // Page load: check saved theme
+  const toggleBtn = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+
+  // ✅ Page load pe localStorage se theme set karo
+  if (localStorage.getItem('theme') === 'dark') {
+    document.body.classList.add('dark-mode');
+    if(themeIcon){
+      themeIcon.classList.remove('bi-moon-fill');
+      themeIcon.classList.add('bi-sun-fill');
+    }
+  }
+
+  // ✅ Toggle button click event
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      
+      if(document.body.classList.contains('dark-mode')){
+        localStorage.setItem('theme', 'dark');
+        themeIcon.classList.remove('bi-moon-fill');
+        themeIcon.classList.add('bi-sun-fill');
+      } else {
+        localStorage.setItem('theme', 'light');
+        themeIcon.classList.remove('bi-sun-fill');
+        themeIcon.classList.add('bi-moon-fill');
+      }
+    });
+  }
+</script>
+
+{% endblock %}

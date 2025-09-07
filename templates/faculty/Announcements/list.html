@@ -1,0 +1,362 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block main-content %}
+<!-- Google Fonts + Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+:root {
+    --primary: #007bff;
+    --success: #28a745;
+    --info: #17b895;
+    --warning: #ffc107;
+    --danger: #dc3545;
+    --dark: #343a40;
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+}
+
+/* Base Body */
+body {
+    font-family: var(--font-body);
+    background: linear-gradient(135deg, #f8fbff, #c4fdf6ff);
+    color: #333;
+    transition: all 0.3s ease;
+}
+
+/* Page Title */
+.page-title {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 700;
+    color: #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+    margin-bottom: 2rem;
+    transition: color 0.3s;
+}
+.page-title::after {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--info));
+    border-radius: 2px;
+}
+
+/* ✅ Premium Notice Card */
+.glass-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid rgba(0,0,0,0.06);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.3s ease, color 0.3s ease;
+}
+.glass-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(0,0,0,0.12);
+}
+
+/* Featured (Top Notice - highlighted) */
+.top-announcement {
+    border-left: 6px solid var(--primary);
+    background: #fdfdfd;
+    box-shadow: 0 8px 20px rgba(0, 123, 255, 0.15);
+}
+
+/* Gap between cards */
+.glass-card:not(:last-child) {
+    margin-bottom: 20px;
+}
+
+/* Card Title */
+.card-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.2rem;
+    background: linear-gradient(90deg, var(--primary), #6610f2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 0.3px;
+    transition: color 0.3s;
+}
+
+/* Card Text */
+.card-text {
+    line-height: 1.6;
+    font-size: 0.95rem;
+    color: #444;
+    transition: color 0.3s;
+}
+
+/* Badge */
+.badge {
+    font-weight: 600;
+    font-size: 0.75rem;
+    padding: 0.3rem 0.6rem;
+}
+
+/* Filter Buttons Grid */
+.filter-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    width: 100%;
+    max-width: 650px;
+    margin: 0 auto 2rem auto;
+}
+.filter-buttons a.btn {
+    border-radius: 10px;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    text-align: center;
+    padding: 0.7rem 0.5rem;
+    font-size: 0.9rem;
+    transition: 0.3s;
+}
+
+/* Active Gradient */
+.filter-buttons a.btn.btn-gradient {
+    background: linear-gradient(45deg, var(--primary), #00f2fe);
+    border: none;
+    color: #fff;
+}
+.filter-buttons a.btn.btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+}
+
+/* Outline Button */
+.filter-buttons a.btn.btn-outline-dark {
+    border: 1px solid #333;
+    background: #fff;
+    color: #333;
+}
+.filter-buttons a.btn.btn-outline-dark:hover {
+    background: #444;
+    color: #fff;
+}
+
+/* Gradient Button */
+.btn-gradient {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    background: linear-gradient(45deg, var(--primary), #00f2fe);
+    border: none;
+    color: #fff;
+    border-radius: 30px;
+    padding: 0.45rem 1rem;
+    font-size: 0.85rem;
+    transition: 0.3s;
+}
+.btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+}
+
+/* Outline Actions */
+.btn-outline-dark, .btn-outline-danger {
+    border-radius: 30px;
+    font-weight: 500;
+    padding: 0.4rem 1rem;
+    transition: 0.3s ease;
+    font-size: 0.85rem;
+}
+.btn-outline-dark:hover {
+    background: #444;
+    color: #fff;
+}
+.btn-outline-danger:hover {
+    background: var(--danger);
+    color: #fff;
+}
+
+/* Back Button */
+.btn-outline-secondary {
+    border-radius: 30px;
+    font-weight: 500;
+    padding: 0.5rem 1.3rem;
+    transition: 0.3s ease;
+}
+.btn-outline-secondary:hover {
+    background: #444;
+    color: #fff;
+}
+
+/* Dark Mode */
+body.dark-mode {
+    background: radial-gradient(circle at top left, #1f1c2c, #313131);
+    color: #fff;
+}
+body.dark-mode .page-title {
+    color: #fff;
+}
+body.dark-mode .glass-card {
+    background: rgba(30, 30, 30, 0.7);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+}
+body.dark-mode .top-announcement {
+    background: rgba(50, 50, 50, 0.8);
+    border-left: 6px solid var(--primary);
+}
+body.dark-mode .card-text {
+    color: #e2e2e2;
+}
+body.dark-mode .filter-buttons a.btn.btn-outline-dark {
+    border: 1px solid #fff;
+    background: transparent;
+    color: #fff;
+}
+body.dark-mode .filter-buttons a.btn.btn-outline-dark:hover {
+    background: #fff;
+    color: #000;
+}
+body.dark-mode .btn-outline-dark {
+    border-color: #fff;
+    color: #fff;
+}
+body.dark-mode .btn-outline-dark:hover {
+    background: #fff;
+    color: #000;
+}
+body.dark-mode .btn-outline-secondary {
+    border-color: #fff;
+    color: #fff;
+}
+body.dark-mode .btn-outline-secondary:hover {
+    background: #fff;
+    color: #000;
+}
+</style>
+
+<div class="py-2">
+
+  <!-- Page Title -->
+  <h2 class="page-title"><i class="bi bi-megaphone-fill text-danger mb-2"></i> Announcements</h2>
+
+  <!-- Filters -->
+  <div class="filter-buttons">
+      <a href="{% url 'faculty:faculty_announcement_list' %}"
+         class="btn {% if not active_category %}btn-gradient{% else %}btn-outline-dark{% endif %}">All</a>
+      <a href="{% url 'faculty:faculty_announcement_list' %}?category=Exam"
+         class="btn {% if active_category == 'Exam' %}btn-gradient{% else %}btn-outline-dark{% endif %}">Exam</a>
+      <a href="{% url 'faculty:faculty_announcement_list' %}?category=Notice"
+         class="btn {% if active_category == 'Notice' %}btn-gradient{% else %}btn-outline-dark{% endif %}">Notice</a>
+      <a href="{% url 'faculty:faculty_announcement_create' %}" class="btn btn-gradient">Create</a>
+  </div>
+
+  {% if announcements %}
+    <!-- Featured Announcement -->
+    {% with announcements.0 as top_ann %}
+    <div class="card glass-card top-announcement">
+      <div class="card-body">
+        <h5 class="card-title mb-1">{{ top_ann.title }}</h5>
+        {% if top_ann.category == "Exam" %}
+          <span class="badge bg-info text-white">Exam</span>
+        {% elif top_ann.category == "Notice" %}
+          <span class="badge bg-danger text-white">Notice</span>
+        {% else %}
+          <span class="badge bg-dark text-white">{{ top_ann.category }}</span>
+        {% endif %}
+        <p class="text-muted small mt-2">
+          Course: {{ top_ann.course.name }} | Semester: {{ top_ann.semester }} | {{ top_ann.created_at|date:"d M Y, h:i A" }}
+        </p>
+        <p class="card-text">{{ top_ann.content|linebreaks }}</p>
+        {% if top_ann.pdf_file %}
+          <a href="{{ top_ann.pdf_file.url }}" target="_blank" class="d-inline-block mb-2">📄 View Attachment</a>
+        {% endif %}
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <a href="{% url 'faculty:faculty_announcement_edit' top_ann.pk %}" class="btn btn-sm btn-outline-dark">✏️ Edit</a>
+          <form action="{% url 'faculty:faculty_announcement_delete' top_ann.pk %}" method="post" onsubmit="return confirm('Delete this announcement?')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger">🗑 Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endwith %}
+
+    <!-- Other Announcements -->
+    {% for ann in announcements|slice:"1:" %}
+    <div class="card glass-card">
+      <div class="card-body">
+        <h5 class="card-title mb-1">{{ ann.title }}</h5>
+        {% if ann.category == "Exam" %}
+          <span class="badge bg-info text-white">Exam</span>
+        {% elif ann.category == "Notice" %}
+          <span class="badge bg-danger text-white">Notice</span>
+        {% else %}
+          <span class="badge bg-dark text-white">{{ ann.category }}</span>
+        {% endif %}
+        <p class="text-muted small mt-2">
+          Course: {{ ann.course.name }} | Semester: {{ ann.semester }} | {{ ann.created_at|date:"d M Y, h:i A" }}
+        </p>
+        <p class="card-text">{{ ann.content|linebreaks }}</p>
+        {% if ann.pdf_file %}
+          <a href="{{ ann.pdf_file.url }}" target="_blank" class="d-inline-block mb-2">📄 View Attachment</a>
+        {% endif %}
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <a href="{% url 'faculty:faculty_announcement_edit' ann.pk %}" class="btn btn-sm btn-outline-dark">✏️ Edit</a>
+          <form action="{% url 'faculty:faculty_announcement_delete' ann.pk %}" method="post" onsubmit="return confirm('Delete this announcement?')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger">🗑 Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="alert alert-secondary text-center rounded-3 shadow-sm">
+      No announcements posted yet.
+    </div>
+  {% endif %}
+
+  <!-- Back Button -->
+  <div class="text-center mt-4">
+    <a href="{% url 'faculty:faculty_dashboard' %}" class="btn btn-outline-secondary px-4">
+      ← Back
+    </a>
+  </div>
+
+</div>
+
+<!-- Dark Mode Script -->
+<script>
+  const toggleBtn = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+
+  if (localStorage.getItem('theme') === 'dark') {
+    document.body.classList.add('dark-mode');
+    if(themeIcon){
+      themeIcon.classList.remove('bi-moon-fill');
+      themeIcon.classList.add('bi-sun-fill');
+    }
+  }
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      
+      if(document.body.classList.contains('dark-mode')){
+        localStorage.setItem('theme', 'dark');
+        themeIcon.classList.remove('bi-moon-fill');
+        themeIcon.classList.add('bi-sun-fill');
+      } else {
+        localStorage.setItem('theme', 'light');
+        themeIcon.classList.remove('bi-sun-fill');
+        themeIcon.classList.add('bi-moon-fill');
+      }
+    });
+  }
+</script>
+
+{% endblock %}

@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block main-content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+:root {
+  --primary: #007bff;
+  --info: #17b895;
+  --dark: #343a40;
+  --card-bg: #ffffff;
+  --font-heading: 'Outfit', sans-serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+body {
+  font-family: var(--font-body);
+  background: linear-gradient(135deg, #f8fbff, #c4fdf6ff);
+  color:#333;
+  transition: all 0.3s ease;
+}
+
+/* Section Heading */
+.section-heading {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  color: #111;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  transition: color 0.3s;
+}
+.section-heading::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--info));
+  border-radius: 2px;
+}
+
+/* Glass Card */
+.glass-card {
+  background: var(--card-bg);
+  border-radius: 20px;
+  border: 1px solid rgba(0,0,0,0.08);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+  transition: transform .3s, box-shadow .3s, background .3s, color .3s;
+}
+.glass-card:hover { transform: translateY(-4px); box-shadow:0 12px 24px rgba(0,0,0,.12); }
+
+/* Labels */
+.form-label { font-weight:600; font-size:.95rem; display:flex; align-items:center; gap:6px; font-family: var(--font-body); }
+
+/* Buttons */
+.btn-gradient {
+  font-family: var(--font-heading);
+  font-weight:600;
+  background: linear-gradient(45deg, var(--primary), #00f2fe);
+  border:none;
+  color:#fff;
+  border-radius:30px;
+  padding:.6rem 1.5rem;
+  transition:.3s;
+  letter-spacing:.3px;
+}
+.btn-gradient:hover { transform: translateY(-2px); box-shadow:0 6px 14px rgba(0,0,0,.2); }
+.btn-outline-secondary {
+  border-radius:30px;
+  font-weight:500;
+  font-family: var(--font-body);
+  padding:.5rem 1.3rem;
+  transition: all .3s;
+}
+.btn-outline-secondary:hover { background:#444; color:#fff; }
+
+/* Assignment Card */
+.assignment-title { font-weight:700; font-size:1.3rem; color:#111; transition:color .3s; }
+.assignment-meta { font-size:.9rem; color:#555; transition:color .3s; }
+.description-box {
+  background: linear-gradient(90deg, #e6f0ff 0px, #e6f0ff 24px, #fff 25px);
+  border-left:3px solid var(--primary);
+  padding:15px 20px 15px 10px;
+  border-radius:6px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  margin-top:10px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.badge-custom {
+  background: var(--primary);
+  color:#fff;
+  border-radius:20px;
+  font-size:.85rem;
+  padding:6px 12px;
+}
+
+/* Dark Mode */
+body.dark-mode {
+  background: radial-gradient(circle at top left, #1f1c2c, #313131);
+  color:#fff;
+}
+body.dark-mode .section-heading { color:#fff; }
+body.dark-mode .glass-card {
+  background: rgba(30,30,30,0.7);
+  border:1px solid rgba(255,255,255,0.2);
+  color:#fff;
+}
+body.dark-mode .assignment-title { color:#fff; }
+body.dark-mode .assignment-meta { color:#ccc; }
+body.dark-mode .description-box {
+  background: rgba(255,255,255,0.08);
+  border-left:3px solid var(--info);
+  color:#eee;
+}
+body.dark-mode .btn-outline-secondary {
+  border-color:#fff; color:#fff;
+}
+body.dark-mode .btn-outline-secondary:hover {
+  background:#444; border-color:#fff; color:#fff;
+}
+
+/* Responsive */
+@media(max-width:576px){
+  .section-heading { font-size:1.6rem; }
+  .description-box { padding:10px 12px; }
+}
+</style>
+
+<div class="py-2">
+
+  <!-- Header -->
+  <div class="text-center mb-4">
+    <h2 class="section-heading"><i class="bi bi-journal-text text-primary"></i> Assignment List</h2>
+    <p class="text-muted">All assignments for your courses</p>
+  </div>
+
+  {% if assignments %}
+    <div class="row g-4">
+      {% for a in assignments %}
+        <div class="col-12 mb-3">
+          <div class="glass-card p-4">
+            <!-- Title + Badge -->
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h5 class="assignment-title mb-0">{{ a.title }}</h5>
+              <span class="badge-custom">#{{ a.assignment_no }}</span>
+            </div>
+
+            <!-- Course | Semester | Subject -->
+            <p class="assignment-meta mb-1"><i class="bi bi-book"></i> {{ a.course.name }} • Sem {{ a.semester }} • {{ a.subject.name }}</p>
+
+            <!-- Dates -->
+            <p class="assignment-meta mb-2">
+              <i class="bi bi-calendar-event"></i> Due: {{ a.due_date|default:"—" }}
+              &nbsp; | &nbsp;
+              <i class="bi bi-clock-history"></i> Uploaded: {{ a.uploaded_at|date:"d M, Y H:i" }}
+            </p>
+
+            <!-- Description -->
+            {% if a.description %}
+              <div class="description-box">{{ a.description|linebreaks }}</div>
+            {% endif %}
+
+            <!-- PDF -->
+            <div class="mt-3">
+              {% if a.pdf %}
+                <a href="{{ a.pdf.url }}" target="_blank" class="btn btn-gradient px-4">
+                  📄 View PDF
+                </a>
+              {% else %}
+                <span class="text-muted">No PDF</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-secondary text-center rounded-3 shadow-sm">
+      <i class="bi bi-info-circle"></i> No assignments available.
+    </div>
+  {% endif %}
+
+  <!-- Back Button -->
+  <div class="text-center mt-4">
+    <a href="{% url 'faculty:faculty_assignments' %}" class="btn btn-outline-secondary px-4">
+      ← Back
+    </a>
+  </div>
+</div>
+
+<!-- Dark Mode Script -->
+<script>
+  const toggleBtn = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+
+  // ✅ Page load par theme set karo
+  if (localStorage.getItem('theme') === 'dark') {
+    document.body.classList.add('dark-mode');
+    if(themeIcon){
+      themeIcon.classList.remove('bi-moon-fill');
+      themeIcon.classList.add('bi-sun-fill');
+    }
+  }
+
+  // ✅ Toggle button click
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      
+      if(document.body.classList.contains('dark-mode')){
+        localStorage.setItem('theme', 'dark');
+        themeIcon.classList.remove('bi-moon-fill');
+        themeIcon.classList.add('bi-sun-fill');
+      } else {
+        localStorage.setItem('theme', 'light');
+        themeIcon.classList.remove('bi-sun-fill');
+        themeIcon.classList.add('bi-moon-fill');
+      }
+    });
+  }
+</script>
+
+{% endblock %}

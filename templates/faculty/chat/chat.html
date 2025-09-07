@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block main-content %}
+<div class="container py-4">
+  <div class="card shadow-sm border-0 rounded-4">
+    <div class="card-header bg-primary text-white rounded-top-4">
+      <h5 class="mb-0">📥 My Chat Classes</h5>
+    </div>
+    <div class="card-body p-0">
+      {% if class_options %}
+        <ul class="list-group list-group-flush">
+          {% for opt in class_options %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <span class="fw-bold text-primary">{{ opt.course__name }}</span>
+                <span class="text-muted">— Semester {{ opt.semester }}</span>
+              </div>
+              <a href="{% url 'chat:room' %}?course_id={{ opt.course__id }}&semester={{ opt.semester }}"
+                 class="btn btn-sm btn-outline-primary rounded-pill">💬 Open Chat</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="p-4 text-center text-muted">
+          <i class="bi bi-info-circle"></i> No classes assigned.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+{% load static %}
+{% block main-content %}
+
+<!-- Google Fonts + Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+  :root {
+    --primary: #007bff;
+    --success: #28a745;
+    --info: #17b895;
+    --warning: #ffc107;
+    --danger: #dc3545;
+    --dark: #343a40;
+    --card-bg: #ffffff;
+
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: linear-gradient(135deg, #f8fbff, #c4fdf6ff);
+    color: #333;
+    transition: all 0.3s ease;
+  }
+
+  /* Section Heading */
+  .section-heading {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 2rem;
+    color: #111;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    transition: color 0.3s ease;
+  }
+  .section-heading::after {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--info));
+    border-radius: 2px;
+  }
+
+  /* Glass Card */
+  .glass-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, color 0.3s ease;
+    margin-bottom: 2rem;
+  }
+  .glass-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+  }
+
+  /* Labels */
+  .form-label, .input-group-text {
+    font-weight: 600;
+    font-size: 0.95rem;
+    font-family: var(--font-body);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Table */
+  table th {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    background: #f1f5fb;
+    color: #222;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+  table td {
+    font-family: var(--font-body);
+    vertical-align: middle;
+    transition: color 0.3s ease;
+  }
+
+  /* Badge */
+  .badge {
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 20px;
+    padding: 0.35rem 0.7rem;
+  }
+
+  /* Buttons */
+  .btn-sm {
+    border-radius: 30px;
+    font-weight: 600;
+    padding: 0.35rem 0.9rem;
+    font-family: var(--font-body);
+  }
+
+  /* Back Button */
+  .btn-outline-secondary {
+    border-radius: 30px;
+    font-weight: 500;
+    font-family: var(--font-body);
+    padding: 0.5rem 1.3rem;
+    transition: all 0.3s ease;
+  }
+  .btn-outline-secondary:hover {
+    background: #444;
+    color: #fff;
+  }
+
+  /* 🌙 Dark Mode */
+  body.dark-mode {
+    background: radial-gradient(circle at top left, #1f1c2c, #313131);
+    color: #fff;
+  }
+
+  body.dark-mode .section-heading {
+    color: #fff;
+  }
+
+  body.dark-mode .glass-card {
+    background: rgba(30, 30, 30, 0.7);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+  }
+
+  body.dark-mode table th {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+
+  body.dark-mode table td {
+    color: #e2e2e2;
+  }
+
+  body.dark-mode .btn-outline-secondary {
+    border-color: #fff;
+    color: #fff;
+  }
+  body.dark-mode .btn-outline-secondary:hover {
+    background: #444;
+    border-color: #fff;
+    color: #fff;
+  }
+
+  @media (max-width: 576px) {
+    .section-heading {
+      font-size: 1.6rem;
+    }
+    table {
+      font-size: 0.85rem;
+    }
+    .btn-sm {
+      padding: 0.3rem 0.7rem;
+      font-size: 0.8rem;
+    }
+  }
+</style>
+
+<div class="py-2">
+
+  <!-- Page Title -->
+  <div class="text-center mb-4">
+    <h2 class="section-heading">
+      <i class="bi bi-person-check-fill text-primary"></i> Student Verification
+    </h2>
+    <p class="text-center text-muted mb-4">Verify student requests</p>
+  </div>
+
+  <!-- Semester Filter -->
+  <div class="glass-card p-4">
+    <form method="get" class="d-flex justify-content-center">
+      <div class="input-group" style="max-width: 320px;">
+        <label class="input-group-text">
+          <i class="bi bi-layers"></i> Semester
+        </label>
+        <select name="semester" class="form-select form-control" onchange="this.form.submit()">
+          <option value="">All</option>
+          {% for sem in semesters %}
+            <option value="{{ sem }}" {% if selected_semester == sem %}selected{% endif %}>Semester {{ sem }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </form>
+  </div>
+
+  <!-- Pending Requests -->
+  <div class="glass-card">
+    <div class="p-3 bg-warning text-dark fw-bold rounded-top-3" style="border-radius: 20px 20px 0px 0px;">
+      ⏳ Pending Requests
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 text-center">
+        <thead>
+          <tr>
+            <th>S.No.</th>
+            <th>Student</th>
+            <th>Course</th>
+            <th>Semester</th>
+            <th>Faculty</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for req in pending_requests %}
+            <tr data-course="{{ req.course.id }}" data-semester="{{ req.semester }}">
+              <td>{{ forloop.counter }}</td>
+              <td>{{ req.student.full_name }}</td>
+              <td>{{ req.course.code }}</td>
+              <td>{{ req.semester }}</td>
+              <td class="faculty-cell">Loading...</td>
+              <td><span class="badge bg-warning text-dark">{{ req.status }}</span></td>
+              <td>
+                <a href="{% url 'faculty:update_verification_status' req.id 'approve' %}" 
+                   class="btn btn-sm btn-success">Approve</a>
+                <a href="{% url 'faculty:update_verification_status' req.id 'reject' %}" 
+                   class="btn btn-sm btn-danger">Reject</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" class="text-center text-muted">No pending requests.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Approved/Rejected Requests -->
+  <div class="glass-card">
+    <div class="p-3 bg-success text-white fw-bold rounded-top-3" style="border-radius: 20px 20px 0px 0px;">
+      ✅ Processed Requests
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 text-center">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student</th>
+            <th>Course</th>
+            <th>Semester</th>
+            <th>Status</th>
+            <th>Approved By</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for req in approved_requests %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>{{ req.student.full_name }}</td>
+              <td>{{ req.course.code }}</td>
+              <td>{{ req.semester }}</td>
+              <td>
+                {% if req.status == "APPROVED" %}
+                  <span class="badge bg-success text-white">{{ req.status }}</span>
+                {% else %}
+                  <span class="badge bg-danger">{{ req.status }}</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if req.faculty %}
+                  {{ req.faculty.name }}
+                {% else %}
+                  N/A
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="text-center text-muted">No verified students yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Back Button -->
+  <div class="text-center mt-3">
+    <a href="{% url 'faculty:faculty_dashboard' %}" class="btn btn-outline-secondary rounded-pill">
+      ← Back
+    </a>
+  </div>
+</div>
+
+<!-- Dark Mode Script -->
+<script>
+  const toggleBtn = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+
+  // ✅ Page load pe localStorage se theme set karo
+  if (localStorage.getItem('theme') === 'dark') {
+    document.body.classList.add('dark-mode');
+    if(themeIcon){
+      themeIcon.classList.remove('bi-moon-fill');
+      themeIcon.classList.add('bi-sun-fill');
+    }
+  }
+
+  // ✅ Toggle button click event
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      
+      if(document.body.classList.contains('dark-mode')){
+        localStorage.setItem('theme', 'dark');
+        themeIcon.classList.remove('bi-moon-fill');
+        themeIcon.classList.add('bi-sun-fill');
+      } else {
+        localStorage.setItem('theme', 'light');
+        themeIcon.classList.remove('bi-sun-fill');
+        themeIcon.classList.add('bi-moon-fill');
+      }
+    });
+  }
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  const rows = document.querySelectorAll("tbody tr[data-course]");
+  rows.forEach(row => {
+    const courseId = row.dataset.course;
+    const semester = row.dataset.semester;
+    const facultyCell = row.querySelector(".faculty-cell");
+
+    fetch(`/student/api/course/${courseId}/semester/${semester}/faculty/`)
+      .then(res => res.json())
+      .then(data => {
+        if(data.ok && data.faculty_name){
+          facultyCell.textContent = data.faculty_name;
+        } else {
+          facultyCell.textContent = "No faculty assigned";
+        }
+      })
+      .catch(err => {
+        facultyCell.textContent = "Error loading faculty";
+        console.error("Faculty fetch error:", err);
+      });
+  });
+});
+</script>
+
+{% endblock %}

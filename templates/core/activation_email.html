@@ -1,0 +1,12 @@
+Hi {{ user.first_name }},
+
+Thank you for registering at Vidyarthi Portal.
+
+Please click the link below to activate your account:
+
+http://{{ domain }}{% url 'activate' uid=uid token=token %}
+
+If you didn’t request this, please ignore this email.
+
+Thanks,  
+Vidyarthi Portal Team
